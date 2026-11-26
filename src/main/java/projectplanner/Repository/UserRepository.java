@@ -23,11 +23,11 @@ public class UserRepository {
 
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    public int loginCheck(String username, String password, HttpSession session, String email) {
-        if (!conditionCheck(username, password, email)) return -1;
+    public int loginCheck(String email, String password, HttpSession session) {
+        if (!conditionCheck(email, password)) return -1;
 
-        String sql = "SELECT u.*, o.name AS org_name FROM `USER` u JOIN ORGANIZATION o ON u.organization_id = o.id WHERE u.username = ?";
-        List<Map<String, Object>> rows = db.queryForList(sql, username);
+        String sql = "SELECT u.*, o.name AS org_name FROM `USER` u JOIN ORGANIZATION o ON u.organization_id = o.id WHERE u.email = ?";
+        List<Map<String, Object>> rows = db.queryForList(sql, email.trim().toLowerCase());
 
         if (rows.size() != 1 || !passwordEncoder.matches(password, (String) rows.get(0).get("password_hash"))) {
             System.out.println("wrong password");
@@ -44,13 +44,11 @@ public class UserRepository {
 
     public int registerCheck(String username, String password, String name, String cvr_number) {
         System.out.println("repo called" + " " + username);
-        if (!OrgCheck(name, cvr_number) || !conditionCheck(username, password, "Check")) return -1;
+        if (!OrgCheck(name, cvr_number) || !conditionCheck(username, password)) return -1;
         String sql = "SELECT * FROM ORGANIZATION WHERE name = ?";
         List<Map<String, Object>> rows = db.queryForList(sql, name);
-        String userSql = "SELECT * FROM `USER` WHERE username = ?";
-        List<Map<String, Object>> userRows = db.queryForList(userSql, username);
 
-        if (!rows.isEmpty() || !userRows.isEmpty()) {
+        if (!rows.isEmpty()) {
             return 0;
         }
 
@@ -76,40 +74,30 @@ public class UserRepository {
     public int registerMemberCheck(String username, String password, HttpSession session) {
         System.out.println("repo member called" + " " + username);
 
-        if (!conditionCheck(username, password, "Check")) return -1;
+        if (!conditionCheck(username, password)) return -1;
         Object orgIdObj = session.getAttribute("organization_id");
         if (orgIdObj == null) return -1;
         int orgId = (int) orgIdObj;
 
-        String sql = "SELECT * FROM `USER` WHERE username = ?";
-        List<Map<String, Object>> rows = db.queryForList(sql, username);
-        if (rows.isEmpty()) {
-            String orgName = (String) session.getAttribute("organization_name");
-            if (orgName == null) {
-                orgName = db.queryForObject("SELECT name FROM ORGANIZATION WHERE id = ?", String.class, orgId);
-                session.setAttribute("organization_name", orgName);
-            }
-            String secureHash = passwordEncoder.encode(password);
-            String email = generateEmail(username, orgName);
-            String insert = "INSERT INTO `USER` (organization_id, username, password_hash, email, full_name, role) VALUES (?, ?, ?, ?, ?, ?)";
-            db.update(insert, orgId, username, secureHash, email, username, "EMPLOYEE");
-            return 1;
+        String orgName = (String) session.getAttribute("organization_name");
+        if (orgName == null) {
+            orgName = db.queryForObject("SELECT name FROM ORGANIZATION WHERE id = ?", String.class, orgId);
+            session.setAttribute("organization_name", orgName);
         }
-        System.out.println("rows found!!");
-        return -1;
+        String secureHash = passwordEncoder.encode(password);
+        String email = generateEmail(username, orgName);
+        String insert = "INSERT INTO `USER` (organization_id, username, password_hash, email, full_name, role) VALUES (?, ?, ?, ?, ?, ?)";
+        db.update(insert, orgId, username, secureHash, email, username, "EMPLOYEE");
+        return 1;
     }
 
-    private boolean conditionCheck(String username, String password, String email) {
-        if (username == null || username.trim().isEmpty()) {
-            System.out.println("username");
+    private boolean conditionCheck(String input, String password) {
+        if (input == null || input.trim().isEmpty()) {
+            System.out.println("input");
             return false;
         }
         if (password == null || password.trim().isEmpty()) {
             System.out.println("password");
-            return false;
-        }
-        if (email == null || email.trim().isEmpty()) {
-            System.out.println("email");
             return false;
         }
         return true;

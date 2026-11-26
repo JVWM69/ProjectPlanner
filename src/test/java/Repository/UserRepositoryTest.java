@@ -33,7 +33,7 @@ class UserRepositoryTest {
         userRepository.registerMemberCheck("William", "54321", registerSession);
 
         MockHttpSession loginSession = new MockHttpSession();
-        int result = userRepository.loginCheck("William", "54321", loginSession, "william@testorganization.com");
+        int result = userRepository.loginCheck("william@testorganization.com", "54321", loginSession);
         assertEquals(1, result);
         assertNotNull(loginSession.getAttribute("user_id"));
         assertEquals(1, loginSession.getAttribute("organization_id"));
@@ -47,7 +47,7 @@ class UserRepositoryTest {
         userRepository.registerMemberCheck("William", "54321", registerSession);
 
         MockHttpSession loginSession = new MockHttpSession();
-        int result = userRepository.loginCheck("William", "wrongpassword", loginSession, "william@testorganization.com");
+        int result = userRepository.loginCheck("william@testorganization.com", "wrongpassword", loginSession);
         assertEquals(-1, result);
         assertNull(loginSession.getAttribute("user_id"));
         assertNull(loginSession.getAttribute("organization_id"));
@@ -56,7 +56,7 @@ class UserRepositoryTest {
     @Test
     void loginCheckUnknownUserReturnsMinusOne() {
         MockHttpSession loginSession = new MockHttpSession();
-        int result = userRepository.loginCheck("GhostUser", "54321", loginSession, "ghost@testorganization.com");
+        int result = userRepository.loginCheck("ghost@testorganization.com", "54321", loginSession);
         assertEquals(-1, result);
         assertNull(loginSession.getAttribute("user_id"));
     }
@@ -103,13 +103,24 @@ class UserRepositoryTest {
     }
 
     @Test
-    void registerCheckDuplicateOrganizationOrUsernameReturnsZero() {
+    void registerCheckDuplicateOrganizationReturnsZeroButDuplicateUsernameSucceeds() {
         // 'Test Organization' already exists in h2init.sql
         assertEquals(0, userRepository.registerCheck("William", "54321", "Test Organization", "12345678"));
 
-        // Register a valid user, then try registering a new org with the same username
+        // Register a valid user, then register a new org with the same username -> both succeed with unique emails
         assertEquals(1, userRepository.registerCheck("William", "54321", "First Org", "11111111"));
-        assertEquals(0, userRepository.registerCheck("William", "54321", "Second Org", "22222222"));
+        assertEquals(1, userRepository.registerCheck("William", "54321", "Second Org", "22222222"));
+
+        String firstEmail = jdbcTemplate.queryForObject(
+                "SELECT email FROM `USER` u JOIN ORGANIZATION o ON u.organization_id = o.id WHERE o.name = ?",
+                String.class, "First Org"
+        );
+        String secondEmail = jdbcTemplate.queryForObject(
+                "SELECT email FROM `USER` u JOIN ORGANIZATION o ON u.organization_id = o.id WHERE o.name = ?",
+                String.class, "Second Org"
+        );
+        assertEquals("william@firstorg.com", firstEmail);
+        assertEquals("william@secondorg.com", secondEmail);
     }
 
     @Test
@@ -130,13 +141,17 @@ class UserRepositoryTest {
     }
 
     @Test
-    void registerMemberCheckDuplicateUsernameReturnsMinusOne() {
+    void registerMemberCheckDuplicateUsernameGeneratesUniqueEmailAndBothCanLogin() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
-        userRepository.registerMemberCheck("Employee1", "54321", session);
+        assertEquals(1, userRepository.registerMemberCheck("Employee1", "pass1", session));
+        assertEquals(1, userRepository.registerMemberCheck("Employee1", "pass2", session));
 
-        int duplicateResult = userRepository.registerMemberCheck("Employee1", "54321", session);
-        assertEquals(-1, duplicateResult);
+        MockHttpSession login1 = new MockHttpSession();
+        MockHttpSession login2 = new MockHttpSession();
+        assertEquals(1, userRepository.loginCheck("employee1@testorganization.com", "pass1", login1));
+        assertEquals(1, userRepository.loginCheck("employee12@testorganization.com", "pass2", login2));
+        assertNotEquals(login1.getAttribute("user_id"), login2.getAttribute("user_id"));
     }
 
     @Test
@@ -164,11 +179,8 @@ class UserRepositoryTest {
         userRepository.registerMemberCheck("Jensen", "54321", session);
         assertEquals("jensen2@testorganization.com", userRepository.generateEmail("Jensen", "Test Organization"));
 
-        // Simulate jensen2@testorganization.com also existing -> next should be jensen3@...
-        jdbcTemplate.update(
-                "INSERT INTO `USER` (organization_id, username, password_hash, email, full_name, role) VALUES (?, ?, ?, ?, ?, ?)",
-                1, "Jensen_B", "hash", "jensen2@testorganization.com", "Jensen B", "EMPLOYEE"
-        );
+        // 2nd Jensen takes jensen2@testorganization.com -> next should be jensen3@...
+        userRepository.registerMemberCheck("Jensen", "54321", session);
         assertEquals("jensen3@testorganization.com", userRepository.generateEmail("Jensen", "Test Organization"));
     }
 

@@ -26,7 +26,7 @@ class TimeCalculationServiceTest {
         timeCalculationService.registerMemberLogin("William", "54321", session);
 
         MockHttpSession loginSession = new MockHttpSession();
-        int result = timeCalculationService.checkLogin("William", "54321", loginSession, "william@testorganization.com");
+        int result = timeCalculationService.checkLogin("william@testorganization.com", "54321", loginSession);
         assertEquals(1, result);
         assertNotNull(loginSession.getAttribute("user_id"));
         assertEquals(1, loginSession.getAttribute("organization_id"));
@@ -40,7 +40,7 @@ class TimeCalculationServiceTest {
         timeCalculationService.registerMemberLogin("William", "54321", session);
 
         MockHttpSession loginSession = new MockHttpSession();
-        int result = timeCalculationService.checkLogin("William", "wrongpass", loginSession, "william@testorganization.com");
+        int result = timeCalculationService.checkLogin("william@testorganization.com", "wrongpass", loginSession);
         assertEquals(-1, result);
         assertNull(loginSession.getAttribute("user_id"));
     }
@@ -61,6 +61,7 @@ class TimeCalculationServiceTest {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
         assertEquals(1, timeCalculationService.registerMemberLogin("Member1", "54321", session));
-        assertEquals(-1, timeCalculationService.registerMemberLogin("Member1", "54321", session));
+        assertEquals(1, timeCalculationService.registerMemberLogin("Member1", "54321", session));
+        assertEquals(-1, timeCalculationService.registerMemberLogin("", "54321", session));
     }
 }

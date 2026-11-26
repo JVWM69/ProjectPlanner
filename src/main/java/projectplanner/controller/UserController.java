@@ -19,9 +19,9 @@ public class UserController {
 
 
     @PostMapping("/login")
-    public String login(@RequestParam(required = false) String username, @RequestParam(required = false) String password, @RequestParam(required = false) String email, HttpSession session, ModelMap model){
-        if(timeService.checkLogin(username,password,session,email) == 1) {
-            model.addAttribute("username", username);
+    public String login(@RequestParam(required = false) String email, @RequestParam(required = false) String password, HttpSession session, ModelMap model){
+        if(timeService.checkLogin(email,password,session) == 1) {
+            model.addAttribute("email", email);
             System.out.println("login succsess");
             return "redirect:/";
         }else {
@@ -38,7 +38,7 @@ public class UserController {
             return "login";
         }else{
             System.out.println("error");
-            model.addAttribute("error", "Username already taken");
+            model.addAttribute("error", "Registration failed");
 
             return "redirect:/";
         }
@@ -52,7 +52,7 @@ public class UserController {
             return "login";
         }else{
             System.out.println("error");
-            model.addAttribute("error", "Username already taken");
+            model.addAttribute("error", "Registration failed");
 
             return "redirect:/";
         }
