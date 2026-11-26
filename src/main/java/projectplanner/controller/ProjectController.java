@@ -1,4 +1,4 @@
-package controller;
+package projectplanner.controller;
 
 public class ProjectController {
 }
