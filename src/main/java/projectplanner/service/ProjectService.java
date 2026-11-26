@@ -1,4 +1,4 @@
-package service;
+package projectplanner.service;
 
 public class ProjectService {
 }
