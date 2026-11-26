@@ -15,14 +15,18 @@ public class TimeCalculationService {
     public int checkLogin(String username, String password, HttpSession session, String email) {
         return userRepository.loginCheck(username, password, session, email);
     }
-    public int registerLogin(String username, String password, String email,String name, String cvr_number) {
+    public int registerLogin(String username, String password,String name, String cvr_number) {
         System.out.println("service called");
-        return userRepository.registerCheck(username, password, email, name, cvr_number);
+
+        return userRepository.registerCheck(username, password, name, cvr_number);
     }
-    public int registerMemberLogin(String username, String password, String email,HttpSession session) {
+    public int registerMemberLogin(String username, String password,HttpSession session) {
         System.out.println("service called");
-        return userRepository.registerMemberCheck(username, password, email, session);
+        return userRepository.registerMemberCheck(username, password, session);
     }
+
+
+
 
 
 }

@@ -31,8 +31,8 @@ public class UserController {
     }
 
     @PostMapping("/register")
-    public String register(@RequestParam(required = false) String username, @RequestParam(required = false) String password,@RequestParam(required = false) String email,@RequestParam(required = false)String name,@RequestParam(required = false) String cvr_number, ModelMap model){
-        if(timeService.registerLogin(username,password,email,name,cvr_number) == 1) {
+    public String register(@RequestParam(required = false) String username, @RequestParam(required = false) String password,@RequestParam(required = false)String name,@RequestParam(required = false) String cvr_number, ModelMap model){
+        if(timeService.registerLogin(username,password,name,cvr_number) == 1) {
             System.out.println("user made");
             model.addAttribute("username", username);
             return "login";
@@ -45,8 +45,8 @@ public class UserController {
     }
 
     @PostMapping("/register/member")
-    public String registerMember(@RequestParam(required = false) String username, @RequestParam(required = false) String password,@RequestParam(required = false) String email, ModelMap model,HttpSession session){
-        if(timeService.registerMemberLogin(username,password,email,session) == 1) {
+    public String registerMember(@RequestParam(required = false) String username, @RequestParam(required = false) String password, ModelMap model,HttpSession session){
+        if(timeService.registerMemberLogin(username,password,session) == 1) {
             System.out.println("user made");
             model.addAttribute("username", username);
             return "login";
@@ -68,6 +68,12 @@ public class UserController {
     public String getRegister(HttpServletResponse response){
         response.setHeader("Cache-Control", "public, max-age=300");
         return "register";
+    }
+
+    @GetMapping("/register/member")
+    public String getRegisterMemeber(HttpServletResponse response){
+        response.setHeader("Cache-Control", "public, max-age=300");
+        return "registerMember";
     }
 
 
