@@ -36,7 +36,7 @@ class UserControllerTest {
         String view = userController.register("", "", "", "", model);
 
         assertEquals("redirect:/", view);
-        assertEquals("Username already taken", model.get("error"));
+        assertEquals("Registration failed", model.get("error"));
     }
 
     @Test
@@ -54,13 +54,12 @@ class UserControllerTest {
     void registerMemberFailureRedirectsToRoot() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
-        userController.registerMember("Member1", "54321", new ModelMap(), session);
 
-        ModelMap duplicateModel = new ModelMap();
-        String view = userController.registerMember("Member1", "54321", duplicateModel, session);
+        ModelMap errorModel = new ModelMap();
+        String view = userController.registerMember("", "54321", errorModel, session);
 
         assertEquals("redirect:/", view);
-        assertEquals("Username already taken", duplicateModel.get("error"));
+        assertEquals("Registration failed", errorModel.get("error"));
     }
 
     @Test
@@ -72,7 +71,7 @@ class UserControllerTest {
         // 2. Log in as CHEF (populates organization_id and organization_name in session)
         MockHttpSession chefSession = new MockHttpSession();
         ModelMap loginModel = new ModelMap();
-        String loginView = userController.login("ChefJensen", "secret", "chefjensen@acmecorp.com", chefSession, loginModel);
+        String loginView = userController.login("chefjensen@acmecorp.com", "secret", chefSession, loginModel);
         assertEquals("redirect:/", loginView);
         assertEquals("Acme Corp", chefSession.getAttribute("organization_name"));
         assertNotNull(chefSession.getAttribute("organization_id"));
@@ -88,7 +87,7 @@ class UserControllerTest {
     void loginFailureRedirectsToRootWithoutSessionAttributes() {
         MockHttpSession loginSession = new MockHttpSession();
         ModelMap loginModel = new ModelMap();
-        String view = userController.login("NonExistent", "wrong", "none@acmecorp.com", loginSession, loginModel);
+        String view = userController.login("none@acmecorp.com", "wrong", loginSession, loginModel);
 
         assertEquals("redirect:/", view);
         assertNull(loginSession.getAttribute("user_id"));

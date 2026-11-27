@@ -36,7 +36,6 @@ CREATE TABLE `USER` (
                         role ENUM('CHEF', 'PL', 'EMPLOYEE') NOT NULL,
                         daily_capacity_hours DECIMAL(4,2) NOT NULL DEFAULT 7.40,
 
-                        CONSTRAINT uk_user_username UNIQUE (username),
                         CONSTRAINT uk_user_email UNIQUE (email),
                         CONSTRAINT fk_user_organization
                             FOREIGN KEY (organization_id) REFERENCES ORGANIZATION(id)

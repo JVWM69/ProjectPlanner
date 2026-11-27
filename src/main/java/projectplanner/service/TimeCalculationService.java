@@ -12,8 +12,8 @@ public class TimeCalculationService {
         this.userRepository = userRepository;
     }
 
-    public int checkLogin(String username, String password, HttpSession session, String email) {
-        return userRepository.loginCheck(username, password, session, email);
+    public int checkLogin(String email, String password, HttpSession session) {
+        return userRepository.loginCheck(email, password, session);
     }
     public int registerLogin(String username, String password,String name, String cvr_number) {
         System.out.println("service called");
