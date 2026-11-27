@@ -7,13 +7,13 @@ import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import projectplanner.service.TimeCalculationService;
+import projectplanner.service.UserService;
 
 @Controller
 public class UserController {
-    private final TimeCalculationService timeService;
+    private final UserService timeService;
 
-    public UserController(TimeCalculationService timeService) {
+    public UserController(UserService timeService) {
         this.timeService = timeService;
     }
 
