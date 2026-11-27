@@ -14,19 +14,19 @@ import static org.junit.jupiter.api.Assertions.*;
         executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD,
         scripts = {"classpath:h2init.sql"}
 )
-class TimeCalculationServiceTest {
+class UserServiceTest {
 
     @Autowired
-    private TimeCalculationService timeCalculationService;
+    private UserService userService;
 
     @Test
     void checkLogin() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
-        timeCalculationService.registerMemberLogin("William", "54321", session);
+        userService.registerMemberLogin("William", "54321", session);
 
         MockHttpSession loginSession = new MockHttpSession();
-        int result = timeCalculationService.checkLogin("william@testorganization.com", "54321", loginSession);
+        int result = userService.checkLogin("william@testorganization.com", "54321", loginSession);
         assertEquals(1, result);
         assertNotNull(loginSession.getAttribute("user_id"));
         assertEquals(1, loginSession.getAttribute("organization_id"));
@@ -37,31 +37,31 @@ class TimeCalculationServiceTest {
     void checkLoginWrongPasswordReturnsMinusOne() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
-        timeCalculationService.registerMemberLogin("William", "54321", session);
+        userService.registerMemberLogin("William", "54321", session);
 
         MockHttpSession loginSession = new MockHttpSession();
-        int result = timeCalculationService.checkLogin("william@testorganization.com", "wrongpass", loginSession);
+        int result = userService.checkLogin("william@testorganization.com", "wrongpass", loginSession);
         assertEquals(-1, result);
         assertNull(loginSession.getAttribute("user_id"));
     }
 
     @Test
     void registerLogin() {
-        assertEquals(1, timeCalculationService.registerLogin("William", "54321", "Alpha Org", "11223344"));
-        assertEquals(0, timeCalculationService.registerLogin("OtherUser", "54321", "Alpha Org", "11223344"));
+        assertEquals(1, userService.registerLogin("William", "54321", "Alpha Org", "11223344"));
+        assertEquals(0, userService.registerLogin("OtherUser", "54321", "Alpha Org", "11223344"));
     }
 
     @Test
     void registerLoginWithoutCvrNumberSucceeds() {
-        assertEquals(1, timeCalculationService.registerLogin("ChefSolo", "54321", "No CVR Org", null));
+        assertEquals(1, userService.registerLogin("ChefSolo", "54321", "No CVR Org", null));
     }
 
     @Test
     void registerMemberLogin() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
-        assertEquals(1, timeCalculationService.registerMemberLogin("Member1", "54321", session));
-        assertEquals(1, timeCalculationService.registerMemberLogin("Member1", "54321", session));
-        assertEquals(-1, timeCalculationService.registerMemberLogin("", "54321", session));
+        assertEquals(1, userService.registerMemberLogin("Member1", "54321", session));
+        assertEquals(1, userService.registerMemberLogin("Member1", "54321", session));
+        assertEquals(-1, userService.registerMemberLogin("", "54321", session));
     }
 }
