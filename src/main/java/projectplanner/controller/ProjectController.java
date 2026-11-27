@@ -22,16 +22,16 @@ public class ProjectController {
 
 
     @GetMapping("/projects")
-    public String pickTree(HttpSession session, ModelMap model){
+    public String pickTree(HttpSession session, ModelMap model) {
         Map<Integer, List<Project>> projects = projectService.getProjects(session);
-        model.addAttribute("projects",projects);
+        model.addAttribute("projects", projects);
         return "projects";
     }
 
     @PostMapping("/projects/project")
-    public String getTree(@RequestParam(required = false)  int projectId,HttpSession session, ModelMap model){
-        Node projects = projectService.getProjectTree(projectId);
-        model.addAttribute("projects",projects);
+    public String getTree(@RequestParam(required = false) int projectId, HttpSession session, ModelMap model) {
+        Node projectTree = projectService.getProjectTree(projectId);
+        model.addAttribute("projects", projectTree);
         return "projects";
     }
 
