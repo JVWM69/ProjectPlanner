@@ -1,5 +1,6 @@
 package projectplanner.service;
 
+import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Service;
 import projectplanner.Model.*;
 import projectplanner.Repository.ProjectRepository;
@@ -14,6 +15,13 @@ public class ProjectService {
 
     public ProjectService(ProjectRepository projectRepo) {
         this.projectRepo = projectRepo;
+    }
+
+    public Map<Integer,List<Project>> getProjects(HttpSession session){
+        List<Project> project = projectRepo.findAllProject(session);
+        return project.stream()
+                .collect(Collectors.groupingBy(Project::id));
+
     }
 
     public Node getProjectTree(int projectId) {
