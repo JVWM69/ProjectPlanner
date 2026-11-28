@@ -19,7 +19,7 @@ class BigOPerformanceTest {
     @Test
     void measureGetProjectTreeTimeComplexityAndReportBigO() {
         // Vi tester med stigende datamængder (N = samlet antal elementer i træet)
-        int[] itemCounts = {1_000, 2_000, 4_000, 8_000, 16_000, 32_000};
+        int[] itemCounts = {1_000, 2_000, 4_000, 8_000, 16_000, 32_000,1_000000};
         double[] durationsInMillis = new double[itemCounts.length];
 
         // Opvarmning af JVM (så Just-In-Time compileren ikke forvrænger første måling)
@@ -28,17 +28,19 @@ class BigOPerformanceTest {
             warmupService.getProjectTree(1);
         }
 
-        System.out.println("\n======================================================================");
-        System.out.println("          BIG-O PERFORMANCE REPORT: ProjectService.getProjectTree     ");
-        System.out.println("======================================================================");
-        System.out.printf("%-12s | %-15s | %-15s | %-15s%n", "N (Items)", "Time (ms)", "Time / N (ns)", "Growth Ratio");
-        System.out.println("----------------------------------------------------------------------");
-
-        int repetitions = 30;
+        System.out.println("\n=======================================================================================");
+        System.out.println("                 BIG-O PERFORMANCE REPORT: ProjectService.getProjectTree               ");
+        System.out.println("=======================================================================================");
+        System.out.printf("%-12s | %-15s | %-15s | %-14s | %-14s%n",
+                "N (Items)", "Time (ms)", "Time / N (ns)", "Size Jump", "Time Jump");
+        System.out.println("---------------------------------------------------------------------------------------");
 
         for (int index = 0; index < itemCounts.length; index++) {
             int totalItems = itemCounts[index];
             ProjectService service = createServiceWithSyntheticData(totalItems);
+
+            // Færre gentagelser for kæmpestore datamængder (f.eks. 1.000.000), så testen stadig er hurtig
+            int repetitions = totalItems >= 200_000 ? 5 : 25;
 
             long startNanos = System.nanoTime();
             Node resultNode = null;
@@ -53,25 +55,27 @@ class BigOPerformanceTest {
             double nanosPerItem = (elapsedNanos / (double) repetitions) / totalItems;
             durationsInMillis[index] = averageMillis;
 
-            String ratioText = "-";
+            String sizeJumpText = "-";
+            String timeJumpText = "-";
             if (index > 0) {
-                double ratio = durationsInMillis[index] / durationsInMillis[index - 1];
-                ratioText = String.format("%.2fx", ratio);
+                double sizeRatio = (double) itemCounts[index] / itemCounts[index - 1];
+                double timeRatio = durationsInMillis[index] / durationsInMillis[index - 1];
+                sizeJumpText = String.format("%.2fx", sizeRatio);
+                timeJumpText = String.format("%.2fx", timeRatio);
             }
 
-            System.out.printf("%-12d | %-15.3f | %-15.1f | %-15s%n",
-                    totalItems, averageMillis, nanosPerItem, ratioText);
+            System.out.printf("%-12d | %-15.3f | %-15.1f | %-14s | %-14s%n",
+                    totalItems, averageMillis, nanosPerItem, sizeJumpText, timeJumpText);
         }
 
         String estimatedBigO = estimateBigONotation(itemCounts, durationsInMillis);
 
-        System.out.println("----------------------------------------------------------------------");
+        System.out.println("---------------------------------------------------------------------------------------");
         System.out.println("Estimated Time Complexity : " + estimatedBigO);
-        System.out.println("Rule of thumb when N doubles (2x):");
-        System.out.println("  - Growth ~ 1.0x -> O(1) Constant");
-        System.out.println("  - Growth ~ 2.0x -> O(N) Linear");
-        System.out.println("  - Growth ~ 4.0x -> O(N^2) Quadratic (nested loop bottleneck!)");
-        System.out.println("======================================================================\n");
+        System.out.println("How to read this:");
+        System.out.println("  - In O(N) Linear time, 'Time Jump' follows 'Size Jump' (e.g. 31.25x size -> ~31x time)");
+        System.out.println("    and 'Time / N (ns)' stays roughly constant even at 1,000,000 items!");
+        System.out.println("=======================================================================================\n");
 
         // Sikrer at koden aldrig bliver kvadratisk O(N^2)
         assertNotEquals("O(N^2) - Quadratic time", estimatedBigO);
@@ -79,53 +83,77 @@ class BigOPerformanceTest {
 
     @Test
     void verifyGetProjectTreeExecutesInConstantDatabaseQueriesO1() {
-        // Tjekker at databasen altid kun kaldes 4 gange (O(1) queries), uanset hvor stort træet er
-        final int[] queryCounter = {0};
+        // Sammenligner dine faktiske SQL-kald med en klassisk "for-loop SQL" (N+1 queries) på tværs af størrelser
+        int[] itemCounts = {100, 1_000, 10_000, 100_000};
 
-        ProjectRepository countingRepository = new ProjectRepository(null) {
-            @Override
-            public Project findProjectById(int projectId) {
-                queryCounter[0]++;
-                return new Project(1, "Project", LocalDate.now(), LocalDate.now());
-            }
+        System.out.println("\n=======================================================================================");
+        System.out.println("            DATABASE QUERY COMPLEXITY REPORT: ProjectService.getProjectTree            ");
+        System.out.println("=======================================================================================");
+        System.out.printf("%-12s | %-18s | %-22s | %-20s%n",
+                "N (Items)", "Your SQL Queries", "Naive For-Loop Queries", "Saved DB Calls");
+        System.out.println("---------------------------------------------------------------------------------------");
 
-            @Override
-            public List<SubProject> findSubProjects(int projectId) {
-                queryCounter[0]++;
-                List<SubProject> subProjects = new ArrayList<>();
-                for (int i = 1; i <= 50; i++) {
-                    subProjects.add(new SubProject(i, 1, "SubProject " + i));
+        for (int totalItems : itemCounts) {
+            final int[] queryCounter = {0};
+
+            int subProjectCount = Math.max(1, totalItems / 10);
+            int taskCount = Math.max(1, (totalItems * 3) / 10);
+            int subTaskCount = Math.max(1, totalItems - subProjectCount - taskCount);
+
+            ProjectRepository countingRepository = new ProjectRepository(null) {
+                @Override
+                public Project findProjectById(int projectId) {
+                    queryCounter[0]++;
+                    return new Project(1, "Project", LocalDate.now(), LocalDate.now());
                 }
-                return subProjects;
-            }
 
-            @Override
-            public List<Task> findTasks(int projectId) {
-                queryCounter[0]++;
-                List<Task> tasks = new ArrayList<>();
-                for (int i = 1; i <= 250; i++) {
-                    tasks.add(new Task(i, (i % 50) + 1, "Task " + i, BigDecimal.ONE));
+                @Override
+                public List<SubProject> findSubProjects(int projectId) {
+                    queryCounter[0]++;
+                    List<SubProject> subProjects = new ArrayList<>(subProjectCount);
+                    for (int i = 1; i <= subProjectCount; i++) {
+                        subProjects.add(new SubProject(i, 1, "SubProject " + i));
+                    }
+                    return subProjects;
                 }
-                return tasks;
-            }
 
-            @Override
-            public List<SubTask> findSubTasks(int projectId) {
-                queryCounter[0]++;
-                List<SubTask> subTasks = new ArrayList<>();
-                for (int i = 1; i <= 1000; i++) {
-                    subTasks.add(new SubTask(i, (i % 250) + 1, "SubTask " + i, BigDecimal.ONE));
+                @Override
+                public List<Task> findTasks(int projectId) {
+                    queryCounter[0]++;
+                    List<Task> tasks = new ArrayList<>(taskCount);
+                    for (int i = 1; i <= taskCount; i++) {
+                        tasks.add(new Task(i, ((i - 1) % subProjectCount) + 1, "Task " + i, BigDecimal.ONE));
+                    }
+                    return tasks;
                 }
-                return subTasks;
-            }
-        };
 
-        ProjectService service = new ProjectService(countingRepository);
-        service.getProjectTree(1);
+                @Override
+                public List<SubTask> findSubTasks(int projectId) {
+                    queryCounter[0]++;
+                    List<SubTask> subTasks = new ArrayList<>(subTaskCount);
+                    for (int i = 1; i <= subTaskCount; i++) {
+                        subTasks.add(new SubTask(i, ((i - 1) % taskCount) + 1, "SubTask " + i, BigDecimal.ONE));
+                    }
+                    return subTasks;
+                }
+            };
 
-        System.out.println("Database Queries for 1.301 items: " + queryCounter[0] + " queries -> O(1) Query Complexity");
-        assertEquals(4, queryCounter[0]);
-        assertTrue(queryCounter[0] <= 4);
+            ProjectService service = new ProjectService(countingRepository);
+            service.getProjectTree(1);
+
+            // En naiv løsning uden JOINs ville lave: 1 (Project) + 1 (SubProjects) + 1 pr. SubProject + 1 pr. Task
+            int naiveQueries = 2 + subProjectCount + taskCount;
+            int savedCalls = naiveQueries - queryCounter[0];
+
+            System.out.printf("%-12d | %-18d | %-22d | %-20d%n",
+                    totalItems, queryCounter[0], naiveQueries, savedCalls);
+
+            assertEquals(4, queryCounter[0]);
+        }
+
+        System.out.println("---------------------------------------------------------------------------------------");
+        System.out.println("Estimated Database Query Complexity : O(1) - Constant (Always 4 SQL queries)");
+        System.out.println("=======================================================================================\n");
     }
 
     private ProjectService createServiceWithSyntheticData(int totalItems) {
@@ -178,20 +206,27 @@ class BigOPerformanceTest {
     }
 
     private String estimateBigONotation(int[] sizes, double[] times) {
-        // Beregn gennemsnitlig vækstfaktor på de største målinger (N = 4.000 -> 8.000 -> 16.000 -> 32.000)
-        double sumRatios = 0.0;
+        // Beregn eksponenten k i O(N^k) via log(timeRatio) / log(sizeRatio).
+        // Det virker uanset hvilke tal du indsætter i itemCounts (også spring fra 32.000 til 1.000.000!)
+        double sumExponents = 0.0;
         int count = 0;
         for (int i = 2; i < sizes.length; i++) {
-            sumRatios += (times[i] / times[i - 1]);
+            double sizeRatio = (double) sizes[i] / sizes[i - 1];
+            double timeRatio = times[i] / times[i - 1];
+            double exponent = Math.log(timeRatio) / Math.log(sizeRatio);
+            sumExponents += exponent;
             count++;
         }
-        double averageDoublingRatio = sumRatios / count;
+        double averageExponent = sumExponents / count;
 
-        if (averageDoublingRatio < 1.25) {
+        // k ~ 0.0 -> O(1)
+        // k ~ 1.0 -> O(N)
+        // k ~ 2.0 -> O(N^2)
+        if (averageExponent < 0.35) {
             return "O(1) / O(log N) - Constant or Logarithmic time";
-        } else if (averageDoublingRatio < 2.85) {
+        } else if (averageExponent < 1.35) {
             return "O(N) - Linear time";
-        } else if (averageDoublingRatio < 3.40) {
+        } else if (averageExponent < 1.65) {
             return "O(N log N) - Log-Linear time";
         } else {
             return "O(N^2) - Quadratic time";
