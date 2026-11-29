@@ -1,0 +1,127 @@
+package projectplanner.service;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.context.jdbc.Sql;
+import projectplanner.Model.*;
+import projectplanner.ProjectPlannerApplication;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@SpringBootTest(classes = ProjectPlannerApplication.class)
+@Sql(
+        executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD,
+        scripts = {"classpath:h2init.sql"}
+)
+class ProjectServiceTest {
+
+    @Autowired
+    private ProjectService projectService;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    private int projectId;
+    private int subProject1Id;
+    private int subProject2Id;
+    private int task1Id;
+
+    @BeforeEach
+    void setUp() {
+        jdbcTemplate.update("""
+                INSERT INTO `USER` (organization_id, username, email, password_hash, full_name, role)
+                VALUES (1, 'Leader', 'leader@testorganization.com', 'hash', 'Project Leader', 'PL')
+                """);
+        Integer userId = jdbcTemplate.queryForObject("SELECT id FROM `USER` WHERE username = 'Leader'", Integer.class);
+
+        jdbcTemplate.update("""
+                INSERT INTO PROJECT (organization_id, project_leader_id, name, description, start_date, end_date, status)
+                VALUES (1, ?, 'Tree Project', 'Full tree test', '2026-02-01', '2026-08-01', 'IN_PROGRESS')
+                """, userId);
+        projectId = jdbcTemplate.queryForObject("SELECT id FROM PROJECT WHERE name = 'Tree Project'", Integer.class);
+
+        jdbcTemplate.update("""
+                INSERT INTO SUB_PROJECT (project_id, name, description, start_date, end_date, status)
+                VALUES (?, 'SubProject A', 'Has tasks', '2026-02-01', '2026-05-01', 'IN_PROGRESS'),
+                       (?, 'SubProject B', 'Empty subproject', '2026-05-02', '2026-08-01', 'NOT_STARTED')
+                """, projectId, projectId);
+        subProject1Id = jdbcTemplate.queryForObject("SELECT id FROM SUB_PROJECT WHERE name = 'SubProject A'", Integer.class);
+        subProject2Id = jdbcTemplate.queryForObject("SELECT id FROM SUB_PROJECT WHERE name = 'SubProject B'", Integer.class);
+
+        jdbcTemplate.update("""
+                INSERT INTO TASK (sub_project_id, title, description, estimated_hours, start_date, end_date, status)
+                VALUES (?, 'Task A1', 'Task with subtasks', 8.00, '2026-02-05', '2026-02-20', 'IN_PROGRESS')
+                """, subProject1Id);
+        task1Id = jdbcTemplate.queryForObject("SELECT id FROM TASK WHERE title = 'Task A1'", Integer.class);
+
+        jdbcTemplate.update("""
+                INSERT INTO SUB_TASK (task_id, title, estimated_hours, start_date, end_date, status)
+                VALUES (?, 'SubTask A1-1', 2.50, '2026-02-05', '2026-02-10', 'COMPLETED'),
+                       (?, 'SubTask A1-2', 5.50, '2026-02-11', '2026-02-20', 'NOT_STARTED')
+                """, task1Id, task1Id);
+    }
+
+    @Test
+    void getProjectsGroupsOrganizationProjectsById() {
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("organization_id", 1);
+
+        Map<Integer, List<Project>> projectsById = projectService.getProjects(session);
+        assertEquals(1, projectsById.size());
+        assertTrue(projectsById.containsKey(projectId));
+        assertEquals(1, projectsById.get(projectId).size());
+        assertEquals(projectId, projectsById.get(projectId).get(0).id());
+    }
+
+    @Test
+    void getProjectTreeBuildsFourLevelNodeHierarchy() {
+        Node projectNode = projectService.getProjectTree(projectId);
+
+        assertNotNull(projectNode);
+        assertInstanceOf(Project.class, projectNode.getItem());
+        assertEquals(projectId, projectNode.getItem().id());
+        assertEquals("Tree Project", projectNode.getItem().title());
+
+        // Level 2: 2 SubProjects
+        assertEquals(2, projectNode.getChildren().size());
+        Node firstSubProjectNode = projectNode.getChildren().stream()
+                .filter(node -> node.getItem().id() == subProject1Id)
+                .findFirst()
+                .orElseThrow();
+        Node secondSubProjectNode = projectNode.getChildren().stream()
+                .filter(node -> node.getItem().id() == subProject2Id)
+                .findFirst()
+                .orElseThrow();
+
+        assertInstanceOf(SubProject.class, firstSubProjectNode.getItem());
+        assertEquals("SubProject A", firstSubProjectNode.getItem().title());
+        assertTrue(secondSubProjectNode.getChildren().isEmpty());
+
+        // Level 3: 1 Task under SubProject A
+        assertEquals(1, firstSubProjectNode.getChildren().size());
+        Node taskNode = firstSubProjectNode.getChildren().get(0);
+        assertInstanceOf(Task.class, taskNode.getItem());
+        Task task = (Task) taskNode.getItem();
+        assertEquals(task1Id, task.id());
+        assertEquals("Task A1", task.title());
+        assertEquals(new BigDecimal("8.00"), task.estimatedHours());
+
+        // Level 4: 2 SubTasks under Task A1
+        assertEquals(2, taskNode.getChildren().size());
+        assertInstanceOf(SubTask.class, taskNode.getChildren().get(0).getItem());
+        assertInstanceOf(SubTask.class, taskNode.getChildren().get(1).getItem());
+    }
+
+    @Test
+    void getProjectTreeReturnsNullWhenProjectDoesNotExist() {
+        assertNull(projectService.getProjectTree(99999));
+    }
+}

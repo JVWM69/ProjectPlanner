@@ -1,5 +1,6 @@
 package projectplanner.Repository;
 
+import jakarta.servlet.http.HttpSession;
 import org.springframework.jdbc.core.DataClassRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -17,11 +18,15 @@ public class ProjectRepository {
     public ProjectRepository(JdbcTemplate db) {
         this.db = db;
     }
+    public List<Project> findAllProject(HttpSession session) {
+        String sql = "SELECT id, name AS title, start_date, end_date FROM PROJECT WHERE organization_id = ?";
+        return db.query(sql, DataClassRowMapper.newInstance(Project.class), session.getAttribute("organization_id"));
+    }
 
     public Project findProjectById(int projectId) {
         String sql = "SELECT id, name AS title, start_date, end_date FROM PROJECT WHERE id = ?";
-        List<Project> rows = db.query(sql, DataClassRowMapper.newInstance(Project.class), projectId);
-        return rows.isEmpty() ? null : rows.get(0);
+        List<Project> projects = db.query(sql, DataClassRowMapper.newInstance(Project.class), projectId);
+        return projects.isEmpty() ? null : projects.get(0);
     }
 
     public List<SubProject> findSubProjects(int projectId) {
