@@ -18,11 +18,11 @@ public class TimeCalculationService {
 
 
     public BigDecimal calcTotalHours() {
-
+        return BigDecimal.ZERO;
     }
 
     public double calcDailyHours() {
-
+        return 0.0;
     }
 
 }

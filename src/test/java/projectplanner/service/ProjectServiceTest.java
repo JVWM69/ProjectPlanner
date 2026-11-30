@@ -124,4 +124,63 @@ class ProjectServiceTest {
     void getProjectTreeReturnsNullWhenProjectDoesNotExist() {
         assertNull(projectService.getProjectTree(99999));
     }
+
+    @Test
+    void assignUsersToTaskAndSubTaskRespectsSkillsAndPopulatesProjectTreeWithUserDTO() {
+        jdbcTemplate.update("INSERT INTO SKILL (organization_id, name) VALUES (1, 'Backend'), (1, 'Frontend')");
+        Integer backendSkillId = jdbcTemplate.queryForObject("SELECT id FROM SKILL WHERE name = 'Backend'", Integer.class);
+        Integer frontendSkillId = jdbcTemplate.queryForObject("SELECT id FROM SKILL WHERE name = 'Frontend'", Integer.class);
+
+        jdbcTemplate.update("""
+                INSERT INTO `USER` (organization_id, username, email, password_hash, full_name, role)
+                VALUES (1, 'Dev1', 'dev1@testorganization.com', 'hash', 'Developer One', 'EMPLOYEE'),
+                       (1, 'Dev2', 'dev2@testorganization.com', 'hash', 'Developer Two', 'EMPLOYEE')
+                """);
+        Integer dev1Id = jdbcTemplate.queryForObject("SELECT id FROM `USER` WHERE username = 'Dev1'", Integer.class);
+        Integer dev2Id = jdbcTemplate.queryForObject("SELECT id FROM `USER` WHERE username = 'Dev2'", Integer.class);
+
+        jdbcTemplate.update("INSERT INTO USER_SKILL (user_id, skill_id) VALUES (?, ?)", dev1Id, backendSkillId);
+        jdbcTemplate.update("UPDATE TASK SET required_skill_id = ? WHERE id = ?", backendSkillId, task1Id);
+
+        Integer subTask1Id = jdbcTemplate.queryForObject("SELECT id FROM SUB_TASK WHERE title = 'SubTask A1-1'", Integer.class);
+        jdbcTemplate.update("UPDATE SUB_TASK SET required_skill_id = ? WHERE id = ?", frontendSkillId, subTask1Id);
+        jdbcTemplate.update("INSERT INTO USER_SKILL (user_id, skill_id) VALUES (?, ?)", dev2Id, frontendSkillId);
+
+        // Dev2 lacks Backend skill -> rejected; Dev1 has Backend skill -> accepted
+        assertFalse(projectService.assignUserToTask(task1Id, dev2Id));
+        assertTrue(projectService.assignUserToTask(task1Id, dev1Id));
+
+        // Dev1 lacks Frontend skill -> rejected; Dev2 has Frontend skill -> accepted
+        assertFalse(projectService.assignUserToSubTask(subTask1Id, dev1Id));
+        assertTrue(projectService.assignUserToSubTask(subTask1Id, dev2Id));
+
+        Node projectNode = projectService.getProjectTree(projectId);
+        Node subProjectNode = projectNode.getChildren().stream()
+                .filter(n -> n.getItem().id() == subProject1Id)
+                .findFirst()
+                .orElseThrow();
+        Node taskNode = subProjectNode.getChildren().get(0);
+
+        assertNotNull(taskNode.getAssignedUser());
+        assertEquals(dev1Id, taskNode.getAssignedUser().id());
+        assertEquals("Developer One", taskNode.getAssignedUser().fullName());
+        assertEquals(1, taskNode.getAssignedUser().skills().size());
+        assertEquals("Backend", taskNode.getAssignedUser().skills().get(0).name());
+
+        Node assignedSubTaskNode = taskNode.getChildren().stream()
+                .filter(n -> n.getItem().id() == subTask1Id)
+                .findFirst()
+                .orElseThrow();
+        assertNotNull(assignedSubTaskNode.getAssignedUser());
+        assertEquals(dev2Id, assignedSubTaskNode.getAssignedUser().id());
+        assertEquals("Frontend", assignedSubTaskNode.getAssignedUser().skills().get(0).name());
+
+        // Unassigning (null userId) clears assignedUser
+        assertTrue(projectService.assignUserToTask(task1Id, null));
+        Node unassignedTaskNode = projectService.getProjectTree(projectId).getChildren().stream()
+                .filter(n -> n.getItem().id() == subProject1Id)
+                .findFirst().orElseThrow()
+                .getChildren().get(0);
+        assertNull(unassignedTaskNode.getAssignedUser());
+    }
 }

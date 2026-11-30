@@ -32,9 +32,35 @@ public class ProjectController {
     public String getTree(@RequestParam(required = false) int projectId, HttpSession session, ModelMap model) {
         Node projectTree = projectService.getProjectTree(projectId);
         model.addAttribute("projects", projectTree);
+        model.addAttribute("users", projectService.getUsersWithSkills(session));
         return "projects";
     }
 
+    @PostMapping("/projects/task/assign")
+    public String assignUserToTask(
+            @RequestParam int projectId,
+            @RequestParam int taskId,
+            @RequestParam(required = false) Integer userId,
+            HttpSession session,
+            ModelMap model
+    ) {
+        if (!projectService.assignUserToTask(taskId, userId)) {
+            model.addAttribute("error", "Could not assign user to task");
+        }
+        return getTree(projectId, session, model);
+    }
 
-
+    @PostMapping("/projects/subtask/assign")
+    public String assignUserToSubTask(
+            @RequestParam int projectId,
+            @RequestParam int subTaskId,
+            @RequestParam(required = false) Integer userId,
+            HttpSession session,
+            ModelMap model
+    ) {
+        if (!projectService.assignUserToSubTask(subTaskId, userId)) {
+            model.addAttribute("error", "Could not assign user to subtask");
+        }
+        return getTree(projectId, session, model);
+    }
 }

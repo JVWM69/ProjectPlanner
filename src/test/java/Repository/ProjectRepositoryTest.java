@@ -134,4 +134,31 @@ class ProjectRepositoryTest {
 
         assertTrue(projectRepository.findSubTasks(9999).isEmpty());
     }
+
+    @Test
+    void findUsersWithSkillsAndAssignToTaskAndSubTask() {
+        jdbcTemplate.update("INSERT INTO SKILL (organization_id, name) VALUES (1, 'Java'), (1, 'SQL')");
+        Integer javaSkillId = jdbcTemplate.queryForObject("SELECT id FROM SKILL WHERE name = 'Java'", Integer.class);
+        Integer sqlSkillId = jdbcTemplate.queryForObject("SELECT id FROM SKILL WHERE name = 'SQL'", Integer.class);
+        Integer chefId = jdbcTemplate.queryForObject("SELECT id FROM `USER` WHERE username = 'Chef'", Integer.class);
+
+        jdbcTemplate.update("INSERT INTO USER_SKILL (user_id, skill_id) VALUES (?, ?), (?, ?)",
+                chefId, javaSkillId, chefId, sqlSkillId);
+
+        var users = projectRepository.findUsersWithSkillsByOrg(1);
+        assertEquals(1, users.size());
+        assertEquals(chefId, users.get(0).id());
+        assertEquals(2, users.get(0).skills().size());
+        assertTrue(users.get(0).hasSkill(javaSkillId));
+        assertTrue(users.get(0).hasSkill(sqlSkillId));
+
+        Integer subTaskId = jdbcTemplate.queryForObject("SELECT id FROM SUB_TASK WHERE title = 'SubTask 1'", Integer.class);
+        assertEquals(1, projectRepository.assignUserToTask(taskId, chefId));
+        assertEquals(1, projectRepository.assignUserToSubTask(subTaskId, chefId));
+
+        Task updatedTask = projectRepository.findTasks(projectId).get(0);
+        SubTask updatedSubTask = projectRepository.findSubTasks(projectId).get(0);
+        assertEquals(chefId, updatedTask.assignedUserId());
+        assertEquals(chefId, updatedSubTask.assignedUserId());
+    }
 }
