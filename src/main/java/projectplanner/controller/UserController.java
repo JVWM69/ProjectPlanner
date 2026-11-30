@@ -11,16 +11,16 @@ import projectplanner.service.UserService;
 
 @Controller
 public class UserController {
-    private final UserService timeService;
+    private final UserService userService;
 
-    public UserController(UserService timeService) {
-        this.timeService = timeService;
+    public UserController(UserService userService) {
+        this.userService = userService;
     }
 
 
     @PostMapping("/login")
     public String login(@RequestParam(required = false) String email, @RequestParam(required = false) String password, HttpSession session, ModelMap model){
-        if(timeService.checkLogin(email,password,session) == 1) {
+        if(userService.checkLogin(email,password,session) == 1) {
             model.addAttribute("email", email);
             System.out.println("login succsess");
             return "redirect:/";
@@ -32,7 +32,7 @@ public class UserController {
 
     @PostMapping("/register")
     public String register(@RequestParam(required = false) String username, @RequestParam(required = false) String password,@RequestParam(required = false)String name,@RequestParam(required = false) String cvr_number, ModelMap model){
-        if(timeService.registerLogin(username,password,name,cvr_number) == 1) {
+        if(userService.registerLogin(username,password,name,cvr_number) == 1) {
             System.out.println("user made");
             model.addAttribute("username", username);
             return "login";
@@ -46,7 +46,7 @@ public class UserController {
 
     @PostMapping("/register/member")
     public String registerMember(@RequestParam(required = false) String username, @RequestParam(required = false) String password, ModelMap model,HttpSession session){
-        if(timeService.registerMemberLogin(username,password,session) == 1) {
+        if(userService.registerMemberLogin(username,password,session) == 1) {
             System.out.println("user made");
             model.addAttribute("username", username);
             return "login";

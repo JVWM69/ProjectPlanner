@@ -1,8 +1,34 @@
 package projectplanner.service;
 
+
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+
+@Service
 public class TimeCalculationService {
 
-    /*
+
+    private final ProjectService projectService;
+
+    public TimeCalculationService(ProjectService projectService) {
+        this.projectService = projectService;
+    }
+
+
+
+    public BigDecimal calcTotalHours() {
+
+    }
+
+    public double calcDailyHours() {
+
+    }
+
+}
+
+
+    /*s
     ROUGH:
 • Angiv estimerede timer
     - Hvor mange timer hver task skal have
@@ -16,21 +42,3 @@ public class TimeCalculationService {
     Brug stream til udregning
     9t / (3p * dage)
      */
-
-    private double workHoursPerDay;
-
-    public TimeCalculationService(double workHoursPerDay) {
-        this.workHoursPerDay = workHoursPerDay;
-    }
-
-
-
-    public double calcTotalHours() {
-
-    }
-
-    public double calcDailyHours() {
-
-    }
-
-}
