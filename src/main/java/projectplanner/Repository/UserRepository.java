@@ -7,6 +7,7 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.PreparedStatement;
 import java.util.List;
@@ -41,7 +42,7 @@ public class UserRepository {
 
         return 1;
     }
-
+    @Transactional
     public int registerCheck(String username, String password, String name, String cvr_number) {
         System.out.println("repo called" + " " + username);
         if (!OrgCheck(name, cvr_number) || !conditionCheck(username, password)) return -1;
@@ -70,7 +71,7 @@ public class UserRepository {
         db.update(insertUser, orgId, username, secureHash, email, username, "CHEF");
         return 1;
     }
-
+    @Transactional
     public int registerMemberCheck(String username, String password, HttpSession session) {
         System.out.println("repo member called" + " " + username);
 
