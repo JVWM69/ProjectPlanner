@@ -20,6 +20,7 @@ import java.util.Map;
 
 @Repository
 public class ProjectRepository {
+    // small helper record used when checking what org and skill a task or subtask requires
     public record AssignmentRequirement(int organizationId, Integer requiredSkillId) {}
 
     private final JdbcTemplate db;
@@ -29,6 +30,7 @@ public class ProjectRepository {
     }
 
     public List<Project> findAllProject(HttpSession session) {
+        // we grab all projects belonging to the logged in organization and map name to title so it fits our Project record
         String sql = "SELECT id, name AS title, start_date, end_date FROM PROJECT WHERE organization_id = ?";
         return db.query(sql, DataClassRowMapper.newInstance(Project.class), session.getAttribute("organization_id"));
     }
@@ -36,6 +38,7 @@ public class ProjectRepository {
     public Project findProjectById(int projectId) {
         String sql = "SELECT id, name AS title, start_date, end_date FROM PROJECT WHERE id = ?";
         List<Project> projects = db.query(sql, DataClassRowMapper.newInstance(Project.class), projectId);
+        // if no project was found we return null otherwise we grab the first one
         return projects.isEmpty() ? null : projects.get(0);
     }
 
@@ -45,6 +48,7 @@ public class ProjectRepository {
     }
 
     public List<Task> findTasks(int projectId) {
+        // we join sub_project so we can get every task for the whole project in 1 query instead of looping
         String sql = """
                 SELECT t.id, t.sub_project_id, t.title, t.estimated_hours, t.assigned_user_id, t.required_skill_id
                 FROM TASK t
@@ -55,6 +59,7 @@ public class ProjectRepository {
     }
 
     public List<SubTask> findSubTasks(int projectId) {
+        // same idea here we join through task and sub_project so 1 single query gets all subtasks in the project
         String sql = """
                 SELECT st.id, st.task_id, st.title, st.estimated_hours, st.assigned_user_id, st.required_skill_id
                 FROM SUB_TASK st
@@ -66,6 +71,7 @@ public class ProjectRepository {
     }
 
     public List<UserDTO> findUsersWithSkillsByOrg(int organizationId) {
+        // we use left join on user_skill and skill so users with 0 skills still get returned
         String sql = """
                 SELECT u.id, u.organization_id, u.username, u.full_name, u.role, u.daily_capacity_hours,
                        s.id AS skill_id, s.name AS skill_name
@@ -79,6 +85,7 @@ public class ProjectRepository {
     }
 
     public UserDTO findUserWithSkillsById(int userId) {
+        // fetches a single user along with all their skills so we can check if they qualify for a task
         String sql = """
                 SELECT u.id, u.organization_id, u.username, u.full_name, u.role, u.daily_capacity_hours,
                        s.id AS skill_id, s.name AS skill_name
@@ -93,6 +100,7 @@ public class ProjectRepository {
 
     public Map<Integer, UserDTO> findAssignedUsersForProject(int projectId) {
         if (db == null) return Map.of();
+        // we use union to find all user ids assigned on either tasks or subtasks for this project in 1 go
         String sql = """
                 SELECT u.id, u.organization_id, u.username, u.full_name, u.role, u.daily_capacity_hours,
                        s.id AS skill_id, s.name AS skill_name
@@ -115,6 +123,7 @@ public class ProjectRepository {
     }
 
     public AssignmentRequirement findTaskRequirement(int taskId) {
+        // joins up to project so we know both what skill the task needs and what organization owns it
         String sql = """
                 SELECT p.organization_id, t.required_skill_id
                 FROM TASK t
@@ -127,6 +136,7 @@ public class ProjectRepository {
     }
 
     public AssignmentRequirement findSubTaskRequirement(int subTaskId) {
+        // same check as above just starting from sub_task and joining up to project
         String sql = """
                 SELECT p.organization_id, st.required_skill_id
                 FROM SUB_TASK st
@@ -140,6 +150,7 @@ public class ProjectRepository {
     }
 
     public int assignUserToTask(int taskId, Integer userId) {
+        // updates the assigned user on task and also works if userId is null when unassigning
         String sql = "UPDATE TASK SET assigned_user_id = ? WHERE id = ?";
         return db.update(sql, userId, taskId);
     }
@@ -150,6 +161,8 @@ public class ProjectRepository {
     }
 
     private Map<Integer, UserDTO> extractUsersWithSkills(ResultSet rs) throws SQLException {
+        // since a user with 3 skills shows up as 3 rows in the join we put them in a map by userId
+        // that way we only create the UserDTO once and just keep adding skills to their skill list
         Map<Integer, UserDTO> usersById = new LinkedHashMap<>();
         while (rs.next()) {
             int userId = rs.getInt("id");
@@ -166,6 +179,7 @@ public class ProjectRepository {
                 );
                 usersById.put(userId, user);
             }
+            // if the user actually has a skill on this row we add it to their list
             Integer skillId = rs.getObject("skill_id", Integer.class);
             if (skillId != null) {
                 user.skills().add(new Skill(skillId, rs.getString("skill_name")));

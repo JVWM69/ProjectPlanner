@@ -15,9 +15,11 @@ public record UserDTO(
         List<Skill> skills
 ) {
     public boolean hasSkill(Integer requiredSkillId) {
+
         if (requiredSkillId == null) {
             return true;
         }
+        // we use stream to parallel check all the skills at once, we use anyMatch to return true the moment one is found
         return skills != null && skills.stream().anyMatch(skill -> skill.id() == requiredSkillId);
     }
 }

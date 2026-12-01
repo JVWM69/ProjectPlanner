@@ -4,9 +4,11 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import projectplanner.Model.Node;
 import projectplanner.Model.Project;
 import projectplanner.service.ProjectService;
+import projectplanner.service.TimeCalculationService;
 
 import java.util.List;
 import java.util.Map;
@@ -15,11 +17,12 @@ import java.util.Map;
 public class ProjectController {
 
     private final ProjectService projectService;
+    private final TimeCalculationService timeCalculationService;
 
-    public ProjectController(ProjectService projectService) {
+    public ProjectController(ProjectService projectService, TimeCalculationService timeCalculationService) {
         this.projectService = projectService;
+        this.timeCalculationService = timeCalculationService;
     }
-
 
     @GetMapping("/projects")
     public String pickTree(HttpSession session, ModelMap model) {
@@ -28,12 +31,23 @@ public class ProjectController {
         return "projects";
     }
 
-    @PostMapping("/projects/project")
-    public String getTree(@RequestParam(required = false) int projectId, HttpSession session, ModelMap model) {
+    @GetMapping("/projects/{projectId}")
+    public String getTree(@PathVariable int projectId, HttpSession session, ModelMap model) {
         Node projectTree = projectService.getProjectTree(projectId);
+        if (projectTree == null) {
+            return "redirect:/projects";
+        }
         model.addAttribute("projects", projectTree);
         model.addAttribute("users", projectService.getUsersWithSkills(session));
+        model.addAttribute("totalHours", timeCalculationService.calcTotalHours(projectTree));
+        model.addAttribute("dailyHours", timeCalculationService.calcDailyHours(projectTree));
+        model.addAttribute("dailyHoursPerUser", timeCalculationService.calcDailyHoursPerUser(projectTree));
         return "projects";
+    }
+
+    @PostMapping("/projects/project")
+    public String selectProject(@RequestParam int projectId) {
+        return "redirect:/projects/" + projectId;
     }
 
     @PostMapping("/projects/task/assign")
@@ -41,13 +55,12 @@ public class ProjectController {
             @RequestParam int projectId,
             @RequestParam int taskId,
             @RequestParam(required = false) Integer userId,
-            HttpSession session,
-            ModelMap model
+            RedirectAttributes redirectAttributes
     ) {
         if (!projectService.assignUserToTask(taskId, userId)) {
-            model.addAttribute("error", "Could not assign user to task");
+            redirectAttributes.addFlashAttribute("error", "Could not assign user to task");
         }
-        return getTree(projectId, session, model);
+        return "redirect:/projects/" + projectId;
     }
 
     @PostMapping("/projects/subtask/assign")
@@ -55,12 +68,11 @@ public class ProjectController {
             @RequestParam int projectId,
             @RequestParam int subTaskId,
             @RequestParam(required = false) Integer userId,
-            HttpSession session,
-            ModelMap model
+            RedirectAttributes redirectAttributes
     ) {
         if (!projectService.assignUserToSubTask(subTaskId, userId)) {
-            model.addAttribute("error", "Could not assign user to subtask");
+            redirectAttributes.addFlashAttribute("error", "Could not assign user to subtask");
         }
-        return getTree(projectId, session, model);
+        return "redirect:/projects/" + projectId;
     }
 }
