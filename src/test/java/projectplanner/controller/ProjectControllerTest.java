@@ -8,6 +8,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.ui.ModelMap;
+import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 import projectplanner.Model.Node;
 import projectplanner.Model.Project;
 import projectplanner.ProjectPlannerApplication;
@@ -88,5 +89,61 @@ class ProjectControllerTest {
         assertEquals("Controller Project", projectNode.getItem().title());
         assertEquals(1, projectNode.getChildren().size());
         assertEquals("Phase 1", projectNode.getChildren().get(0).getItem().title());
+        assertNotNull(model.get("users"));
+        assertNotNull(model.get("totalHours"));
+        assertNotNull(model.get("dailyHours"));
+        assertNotNull(model.get("dailyHoursPerUser"));
+    }
+
+    @Test
+    void selectProjectRedirectsToGetProjectEndpoint() {
+        assertEquals("redirect:/projects/" + projectId, projectController.selectProject(projectId));
+    }
+
+    @Test
+    void assignEndpointsRedirectViaPrgAndFreshGetShowsConcurrentUploadsAndAssignments() {
+        Integer subProjectId = jdbcTemplate.queryForObject("SELECT id FROM SUB_PROJECT WHERE name = 'Phase 1'", Integer.class);
+        Integer chefId = jdbcTemplate.queryForObject("SELECT id FROM `USER` WHERE username = 'Chef'", Integer.class);
+
+        jdbcTemplate.update("""
+                INSERT INTO TASK (sub_project_id, title, description, estimated_hours, start_date, end_date, status)
+                VALUES (?, 'Controller Task', 'Desc', 4.00, '2026-03-02', '2026-03-10', 'NOT_STARTED')
+                """, subProjectId);
+        Integer taskId = jdbcTemplate.queryForObject("SELECT id FROM TASK WHERE title = 'Controller Task'", Integer.class);
+
+        jdbcTemplate.update("""
+                INSERT INTO SUB_TASK (task_id, title, estimated_hours, start_date, end_date, status)
+                VALUES (?, 'Controller SubTask', 2.00, '2026-03-02', '2026-03-05', 'NOT_STARTED')
+                """, taskId);
+        Integer subTaskId = jdbcTemplate.queryForObject("SELECT id FROM SUB_TASK WHERE title = 'Controller SubTask'", Integer.class);
+
+        RedirectAttributesModelMap redirectAttrs = new RedirectAttributesModelMap();
+        assertEquals("redirect:/projects/" + projectId,
+                projectController.assignUserToTask(projectId, taskId, chefId, redirectAttrs));
+        assertEquals("redirect:/projects/" + projectId,
+                projectController.assignUserToSubTask(projectId, subTaskId, chefId, redirectAttrs));
+        assertTrue(redirectAttrs.getFlashAttributes().isEmpty());
+
+        // Simulate another user uploading a brand-new task concurrently before the GET redirect loads
+        jdbcTemplate.update("""
+                INSERT INTO TASK (sub_project_id, title, description, estimated_hours, start_date, end_date, status)
+                VALUES (?, 'Concurrent Teammate Task', 'Uploaded by teammate', 6.00, '2026-03-03', '2026-03-10', 'NOT_STARTED')
+                """, subProjectId);
+
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("organization_id", 1);
+        ModelMap model = new ModelMap();
+        assertEquals("projects", projectController.getTree(projectId, session, model));
+
+        Node projectNode = (Node) model.get("projects");
+        List<Node> taskNodes = projectNode.getChildren().get(0).getChildren();
+        assertEquals(2, taskNodes.size()); // Both original task + teammate's concurrently uploaded task are shown!
+
+        Node assignedTaskNode = taskNodes.stream()
+                .filter(n -> n.getItem().id() == taskId)
+                .findFirst()
+                .orElseThrow();
+        assertEquals(chefId, assignedTaskNode.getAssignedUser().id());
+        assertEquals(chefId, assignedTaskNode.getChildren().get(0).getAssignedUser().id());
     }
 }

@@ -3,11 +3,14 @@ package projectplanner.service;
 import org.junit.jupiter.api.Test;
 import projectplanner.Model.*;
 import projectplanner.Repository.ProjectRepository;
+import projectplanner.dto.UserDTO;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -99,6 +102,7 @@ class BigOPerformanceTest {
             int subProjectCount = Math.max(1, totalItems / 10);
             int taskCount = Math.max(1, (totalItems * 3) / 10);
             int subTaskCount = Math.max(1, totalItems - subProjectCount - taskCount);
+            int userCount = Math.max(5, totalItems / 50);
 
             ProjectRepository countingRepository = new ProjectRepository(null) {
                 @Override
@@ -122,7 +126,8 @@ class BigOPerformanceTest {
                     queryCounter[0]++;
                     List<Task> tasks = new ArrayList<>(taskCount);
                     for (int i = 1; i <= taskCount; i++) {
-                        tasks.add(new Task(i, ((i - 1) % subProjectCount) + 1, "Task " + i, BigDecimal.ONE));
+                        int assignedUserId = ((i - 1) % userCount) + 1;
+                        tasks.add(new Task(i, ((i - 1) % subProjectCount) + 1, "Task " + i, BigDecimal.ONE, assignedUserId, 1));
                     }
                     return tasks;
                 }
@@ -132,35 +137,46 @@ class BigOPerformanceTest {
                     queryCounter[0]++;
                     List<SubTask> subTasks = new ArrayList<>(subTaskCount);
                     for (int i = 1; i <= subTaskCount; i++) {
-                        subTasks.add(new SubTask(i, ((i - 1) % taskCount) + 1, "SubTask " + i, BigDecimal.ONE));
+                        int assignedUserId = ((i - 1) % userCount) + 1;
+                        subTasks.add(new SubTask(i, ((i - 1) % taskCount) + 1, "SubTask " + i, BigDecimal.ONE, assignedUserId, 1));
                     }
                     return subTasks;
+                }
+
+                @Override
+                public Map<Integer, UserDTO> findAssignedUsersForProject(int projectId) {
+                    queryCounter[0]++;
+                    return buildSyntheticUsers(userCount);
                 }
             };
 
             ProjectService service = new ProjectService(countingRepository);
-            service.getProjectTree(1);
+            Node root = service.getProjectTree(1);
+            assertNotNull(root.getChildren().get(0).getChildren().get(0).getAssignedUser());
 
-            // En naiv løsning uden JOINs ville lave: 1 (Project) + 1 (SubProjects) + 1 pr. SubProject + 1 pr. Task
-            int naiveQueries = 2 + subProjectCount + taskCount;
+            // En naiv løsning uden JOINs/batching ville lave:
+            // 1 (Project) + 1 (SubProjects) + 1 pr. SubProject + 1 pr. Task + 1 User/Skill-opslag pr. Task og SubTask
+            int naiveQueries = 2 + subProjectCount + taskCount + taskCount + subTaskCount;
             int savedCalls = naiveQueries - queryCounter[0];
 
             System.out.printf("%-12d | %-18d | %-22d | %-20d%n",
                     totalItems, queryCounter[0], naiveQueries, savedCalls);
 
-            assertEquals(4, queryCounter[0]);
+            assertEquals(5, queryCounter[0]);
         }
 
         System.out.println("---------------------------------------------------------------------------------------");
-        System.out.println("Estimated Database Query Complexity : O(1) - Constant (Always 4 SQL queries)");
+        System.out.println("Estimated Database Query Complexity : O(1) - Constant (Always 5 SQL queries incl. UserDTO + Skills)");
         System.out.println("=======================================================================================\n");
     }
 
     private ProjectService createServiceWithSyntheticData(int totalItems) {
-        // Fordel N elementer ud på SubProjects (10%), Tasks (30%) og SubTasks (60%)
+        // Fordel N elementer ud på SubProjects (10%), Tasks (30%) og SubTasks (60%) + tilknyttede UserDTOs med Skills
         int subProjectCount = Math.max(1, totalItems / 10);
         int taskCount = Math.max(1, (totalItems * 3) / 10);
         int subTaskCount = Math.max(1, totalItems - subProjectCount - taskCount);
+        int userCount = Math.max(10, totalItems / 100);
+        Map<Integer, UserDTO> usersById = buildSyntheticUsers(userCount);
 
         Project project = new Project(1, "Benchmark Project", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31));
         List<SubProject> subProjects = new ArrayList<>(subProjectCount);
@@ -171,13 +187,15 @@ class BigOPerformanceTest {
         List<Task> tasks = new ArrayList<>(taskCount);
         for (int i = 1; i <= taskCount; i++) {
             int parentSubProjectId = ((i - 1) % subProjectCount) + 1;
-            tasks.add(new Task(i, parentSubProjectId, "Task " + i, BigDecimal.TEN));
+            int assignedUserId = ((i - 1) % userCount) + 1;
+            tasks.add(new Task(i, parentSubProjectId, "Task " + i, BigDecimal.TEN, assignedUserId, 1));
         }
 
         List<SubTask> subTasks = new ArrayList<>(subTaskCount);
         for (int i = 1; i <= subTaskCount; i++) {
             int parentTaskId = ((i - 1) % taskCount) + 1;
-            subTasks.add(new SubTask(i, parentTaskId, "SubTask " + i, BigDecimal.ONE));
+            int assignedUserId = ((i - 1) % userCount) + 1;
+            subTasks.add(new SubTask(i, parentTaskId, "SubTask " + i, BigDecimal.ONE, assignedUserId, 1));
         }
 
         ProjectRepository fastInMemoryRepository = new ProjectRepository(null) {
@@ -200,9 +218,31 @@ class BigOPerformanceTest {
             public List<SubTask> findSubTasks(int projectId) {
                 return subTasks;
             }
+
+            @Override
+            public Map<Integer, UserDTO> findAssignedUsersForProject(int projectId) {
+                return usersById;
+            }
         };
 
         return new ProjectService(fastInMemoryRepository);
+    }
+
+    private Map<Integer, UserDTO> buildSyntheticUsers(int userCount) {
+        List<Skill> defaultSkills = List.of(new Skill(1, "Java"), new Skill(2, "SQL"));
+        Map<Integer, UserDTO> users = new HashMap<>(userCount * 2);
+        for (int i = 1; i <= userCount; i++) {
+            users.put(i, new UserDTO(
+                    i,
+                    1,
+                    "user" + i,
+                    "User " + i,
+                    "EMPLOYEE",
+                    new BigDecimal("7.40"),
+                    defaultSkills
+            ));
+        }
+        return users;
     }
 
     private String estimateBigONotation(int[] sizes, double[] times) {
