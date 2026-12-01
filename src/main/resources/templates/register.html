@@ -1,0 +1,60 @@
+<!-- Angiver, at dokumentet bruger HTML5 -->
+<!DOCTYPE html>
+<!-- HTML-dokumentets rod og sidens sprog -->
+<html lang="da" xmlns:tn="http://www.thymeleaf.org">
+<!-- Indlæser fælles head-indhold med sidens titel -->
+<head th:replace="~{fragments :: head('Opret bruger | Wishlist')}"></head>
+<body>
+<!-- Indlæser den fælles navigation -->
+<header th:replace="~{fragments :: nav}"></header>
+
+<!-- Samler sidens hovedindhold i en smal container -->
+<main class="page page--narrow">
+    <!-- Sidens overskrift -->
+    <h1 class="page__title">Opret bruger</h1>
+    <!-- Kort introduktion til registreringen -->
+    <p class="page__lead">Det tager under et minut.</p>
+
+    <!-- Viser en fejl, hvis controlleren har sendt en fejlbesked -->
+    <p class="alert alert--error" th:if="${error}" th:text="${error}" role="alert">Fejl</p>
+
+    <!-- Sender registreringsoplysningerne til register-ruten med POST -->
+    <form class="card form" th:action="@{/register}" method="post">
+        <!-- Felt til brugerens navn -->
+        <div class="field">
+            <!-- Etiket til navnefeltet -->
+            <label for="name">Navn</label>
+            <!-- Navn, højst 100 tegn, udfyldes automatisk og er påkrævet -->
+            <input id="name" name="name" type="text" maxlength="100" autocomplete="name" required="required"
+                   th:value="${name}" autofocus="autofocus"/>
+        </div>
+        <!-- Felt til brugerens email -->
+        <div class="field">
+            <!-- Etiket til emailfeltet -->
+            <lable for="email">Email</lable>
+            <!-- Emailadresse, højst 100 tegn, udfyldes automatisk og er påkrævet -->
+            <input id="email" name="email" type="email" maxlength="100" autocomplete="email" required="required"
+                   th:value="${email}"/>
+        </div>
+        <!-- Felt til brugerens kodeord -->
+        <div class="field">
+            <!-- Etiket til kodeordsfeltet -->
+            <label for="password">Kodeord</label>
+            <!-- Kodeord på 8 til 72 tegn; browseren kan foreslå et nyt kodeord -->
+            <input id="password" name="password" type="password" minlength="8" maxlength="72"
+                   autocomplete="new-password" required="required"/>
+            <!-- Viser kravene til kodeordet -->
+            <span class="field__hint">Mindst 8 tegn, med mindst ét bogstav og ét tal.</span>
+        </div>
+        <!-- Sender registreringsformularen -->
+        <button type="submit" class="btn">Opret bruger</button>
+    </form>
+
+    <!-- Link til login for brugere, der allerede har en konto -->
+    <p class="auth-switch">Har du allerede en bruger? <a th:href="@{/login}">Log ind</a></p>
+</main>
+
+<!-- Indlæser den fælles sidefod -->
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
