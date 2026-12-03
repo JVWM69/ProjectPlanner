@@ -70,15 +70,14 @@ class ProjectServiceTest {
     }
 
     @Test
-    void getProjectsGroupsOrganizationProjectsById() {
+    void getProjectsReturnsOrganizationProjectsList() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
 
-        Map<Integer, List<Project>> projectsById = projectService.getProjects(session);
-        assertEquals(1, projectsById.size());
-        assertTrue(projectsById.containsKey(projectId));
-        assertEquals(1, projectsById.get(projectId).size());
-        assertEquals(projectId, projectsById.get(projectId).get(0).id());
+        List<Project> projects = projectService.getProjects(session);
+        assertEquals(1, projects.size());
+        assertEquals(projectId, projects.get(0).id());
+        assertEquals("Tree Project", projects.get(0).title());
     }
 
     @Test

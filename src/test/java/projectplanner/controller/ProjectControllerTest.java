@@ -15,7 +15,6 @@ import projectplanner.Model.Task;
 import projectplanner.ProjectPlannerApplication;
 
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -56,31 +55,33 @@ class ProjectControllerTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void pickTreePopulatesModelWithProjectsMapAndReturnsProjectsView() {
+    void pickTreePopulatesModelWithProjectsListAndReturnsPickProjectView() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
         ModelMap model = new ModelMap();
 
         String view = projectController.pickTree(session, model);
 
-        assertEquals("projects", view);
+        assertEquals("pick-project", view);
         Object attribute = model.get("projects");
         assertNotNull(attribute);
-        assertInstanceOf(Map.class, attribute);
+        assertInstanceOf(List.class, attribute);
 
-        Map<Integer, List<Project>> projectsMap = (Map<Integer, List<Project>>) attribute;
-        assertTrue(projectsMap.containsKey(projectId));
+        List<Project> projectsList = (List<Project>) attribute;
+        assertEquals(1, projectsList.size());
+        assertEquals(projectId, projectsList.get(0).id());
+        assertEquals("Controller Project", projectsList.get(0).title());
     }
 
     @Test
-    void getTreePopulatesModelWithProjectTreeNodeAndReturnsProjectsView() {
+    void getTreePopulatesModelWithProjectTreeNodeAndReturnsTreeView() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
         ModelMap model = new ModelMap();
 
         String view = projectController.getTree(projectId, session, model);
 
-        assertEquals("projects", view);
+        assertEquals("tree", view);
         Object attribute = model.get("projects");
         assertNotNull(attribute);
         assertInstanceOf(Node.class, attribute);
@@ -104,6 +105,7 @@ class ProjectControllerTest {
     @Test
     void selectProjectRedirectsToGetProjectEndpoint() {
         assertEquals("redirect:/projects/" + projectId, projectController.selectProject(projectId));
+        assertEquals("redirect:/projects/" + projectId, projectController.pickedTree(projectId));
     }
 
     @Test
@@ -139,11 +141,11 @@ class ProjectControllerTest {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
         ModelMap model = new ModelMap();
-        assertEquals("projects", projectController.getTree(projectId, session, model));
+        assertEquals("tree", projectController.getTree(projectId, session, model));
 
         Node projectNode = (Node) model.get("projects");
         List<Node> taskNodes = projectNode.getChildren().get(0).getChildren();
-        assertEquals(2, taskNodes.size()); // Both original task + teammate's concurrently uploaded task are shown!
+        assertEquals(2, taskNodes.size());
 
         Node assignedTaskNode = taskNodes.stream()
                 .filter(n -> n.getItem().id() == taskId)
@@ -195,6 +197,7 @@ class ProjectControllerTest {
         List<Node> todaysWork = (List<Node>) model.get("projects");
         List<Task> bottlenecks = (List<Task>) model.get("bottlenecks");
         List<Node> backlog = (List<Node>) model.get("backlog");
+        List<Project> allProjects = (List<Project>) model.get("allProjects");
 
         assertEquals(1, todaysWork.size());
         assertEquals("Assigned Bottleneck Task", todaysWork.get(0).getItem().title());
@@ -204,5 +207,8 @@ class ProjectControllerTest {
 
         assertEquals(1, backlog.size());
         assertEquals("Unassigned Backlog Task", backlog.get(0).getItem().title());
+
+        assertEquals(1, allProjects.size());
+        assertEquals(projectId, allProjects.get(0).id());
     }
 }

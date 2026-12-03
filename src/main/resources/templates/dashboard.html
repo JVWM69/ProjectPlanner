@@ -25,7 +25,7 @@
             <ul class="top-nav-list list-unstyled mb-0">
                 <li><a class="top-nav-link" href="#" th:href="@{/register/member}">Team</a></li>
                 <li><a class="top-nav-link" href="#" th:href="@{/}" aria-current="page">Home</a></li>
-                <li><a class="top-nav-link" href="#" th:href="@{/projects}">Project</a></li>
+                <li><a class="top-nav-link" href="#" th:href="@{/project}">Project</a></li>
             </ul>
         </nav>
 
@@ -121,8 +121,8 @@
         </div>
 
         <div class="row g-3">
-            <div class="col-12 col-md-4" th:each="date : ${allProjects}">
-                <article class="task-card p-3" th:each="project : ${date.value}">
+            <div class="col-12 col-md-4" th:each="project : ${allProjects}">
+                <article class="task-card p-3">
                     <header class="d-flex align-items-start justify-content-between gap-2 mb-1">
                         <h3 class="fs-6 fw-semibold mb-0" th:text="${project.title()}">Dashboard Wireframes 1 &amp; 2</h3>
                         <span class="badge rounded-pill badge-soft-indigo fw-semibold" th:text="${project.endDate()}">2026-12-11</span>

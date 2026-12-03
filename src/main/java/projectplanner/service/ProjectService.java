@@ -20,12 +20,9 @@ public class ProjectService {
     }
 
 
-    public Map<Integer, List<Project>> getProjects(HttpSession session) {
+    public List<Project> getProjects(HttpSession session) {
         // we call repo to extract all realted projects
-        List<Project> projects = projectRepository.findAllProject(session);
-        //we return a Map that has an integer representing their id and a List full our returned projects
-        return projects.stream()
-                .collect(Collectors.groupingBy(Project::id));
+        return projectRepository.findAllProject(session);
     }
 
     public List<Node> getUnassignedTasks(){

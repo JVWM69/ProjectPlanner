@@ -24,19 +24,19 @@ public class ProjectController {
         this.timeCalculationService = timeCalculationService;
     }
 
-    @GetMapping("/projects")
+    @GetMapping("/project")
     public String pickTree(HttpSession session, ModelMap model) {
-        Map<Integer, List<Project>> projects = projectService.getProjects(session);
+        List<Project> projects = projectService.getProjects(session);
         model.addAttribute("projects", projects);
-        return "projects";
+        return "pick-project";
     }
 
-    @PostMapping("/projects")
+    @PostMapping("/project")
     public String pickedTree(@PathVariable int projectId){
         return "redirect:/projects/"+projectId;
     }
 
-    @GetMapping("/projects/{projectId}")
+    @GetMapping("/project/{projectId}")
     public String getTree(@PathVariable int projectId, HttpSession session, ModelMap model) {
         Node projectTree = projectService.getProjectTree(projectId);
         if (projectTree == null) {
@@ -50,7 +50,7 @@ public class ProjectController {
         return "tree";
     }
 
-    @PostMapping("/projects/project")
+    @PostMapping("/project/project")
     public String selectProject(@RequestParam int projectId) {
         return "redirect:/projects/" + projectId;
     }
