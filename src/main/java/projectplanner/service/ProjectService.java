@@ -6,6 +6,7 @@ import projectplanner.Model.*;
 import projectplanner.Repository.ProjectRepository;
 import projectplanner.dto.UserDTO;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -27,6 +28,16 @@ public class ProjectService {
                 .collect(Collectors.groupingBy(Project::id));
     }
 
+    public List<Node> getUnassignedTasks(){
+        List<PlanItem> planitems = projectRepository.findAllTasksByAssigned(null);
+        ArrayList<Node> nodes = new ArrayList<>();
+        for(PlanItem i : planitems){
+            nodes.add(new Node(i));
+        }
+        return nodes;
+    }
+
+
     public List<UserDTO> getUsersWithSkills(HttpSession session) {
         // we get users orgId
         Object orgId = session.getAttribute("organization_id");
@@ -43,6 +54,20 @@ public class ProjectService {
         ProjectRepository.AssignmentRequirement requirement = projectRepository.findTaskRequirement(taskId);
         if(checkUserForSkills(requirement,userId))return projectRepository.assignUserToTask(taskId, userId) > 0;
         return false;
+    }
+
+    public ArrayList<Node> findUsers(HttpSession session){
+        Object userId = session.getAttribute("user_id");
+      List<PlanItem> planitems = projectRepository.findAllTasksByAssigned(userId);
+        ArrayList<Node> nodes = new ArrayList<>();
+        for(PlanItem i : planitems){
+            nodes.add(new Node(i));
+        }
+        return nodes;
+    }
+
+    public List<Task> findBottleNecks(HttpSession session){
+        return projectRepository.findBottleneckTasks(session);
     }
 
     public boolean assignUserToSubTask(int subTaskId, Integer userId) {
