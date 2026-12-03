@@ -10,10 +10,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import projectplanner.service.UserService;
 
 @Controller
-public class UserController {
+public class LoginController {
     private final UserService userService;
 
-    public UserController(UserService userService) {
+    public LoginController(UserService userService) {
         this.userService = userService;
     }
 
