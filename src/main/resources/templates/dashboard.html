@@ -95,12 +95,12 @@
                 </div>
 
                 <div class="d-flex flex-column gap-3">
-                    <article class="task-card p-3">
+                    <article class="task-card p-3" th:each="node : ${backlog}">
                         <header class="d-flex align-items-start justify-content-between gap-2 mb-1">
-                            <h3 class="fs-6 fw-semibold mb-0">Role-Based Access Control</h3>
-                            <span class="badge rounded-pill badge-soft-neutral fw-semibold">5 pts</span>
+                            <h3 class="fs-6 fw-semibold mb-0" th:text="${node.item.title()}">Dashboard Wireframes 1 &amp; 2</h3>
+                            <span class="badge rounded-pill badge-soft-indigo fw-semibold">In Progress</span>
                         </header>
-                        <p class="text-secondary small mb-0">Admin and member permission guards</p>
+                        <p class="text-secondary small mb-0" th:text="'Est. ' + ${node.item.estimatedHours()} + 'h'">Convert sketches to interactive Figma frames</p>
                     </article>
 
 
@@ -120,14 +120,13 @@
         </div>
 
         <div class="row g-3">
-            <div class="col-12 col-md-4">
-                <article class="task-card p-4 h-100">
-                    <header class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                        <h3 class="fs-6 fw-bold mb-0">Code freeze</h3>
-                        <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis text-uppercase fw-bold">Critical deadline</span>
+            <div class="col-12 col-md-4" th:each="date : ${allProjects}">
+                <article class="task-card p-3" th:each="project : ${date.value}">
+                    <header class="d-flex align-items-start justify-content-between gap-2 mb-1">
+                        <h3 class="fs-6 fw-semibold mb-0" th:text="${project.title()}">Dashboard Wireframes 1 &amp; 2</h3>
+                        <span class="badge rounded-pill badge-soft-indigo fw-semibold" th:text="${project.endDate()}">2026-12-11</span>
                     </header>
-                    <p class="fs-2 fw-bold text-danger mb-2 lh-sm"><time datetime="12-11">11/12</time></p>
-                    <p class="text-secondary small mb-0">Final feature lock &amp; branch freeze before QA</p>
+                    <p class="text-secondary small mb-0" th:text="'Start: ' + ${project.startDate()} + ' · End: ' + ${project.endDate()}">Convert sketches to interactive Figma frames</p>
                 </article>
             </div>
 
@@ -137,4 +136,3 @@
 
 </body>
 </html>
-
