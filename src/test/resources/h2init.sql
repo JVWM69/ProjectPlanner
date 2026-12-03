@@ -125,6 +125,7 @@ CREATE TABLE TASK (
                       start_date DATE NOT NULL,
                       end_date DATE NOT NULL,
                       status ENUM('NOT_STARTED', 'IN_PROGRESS', 'COMPLETED') NOT NULL DEFAULT 'NOT_STARTED',
+                      allocation_percent INT NOT NULL DEFAULT 100,
 
                       CONSTRAINT fk_task_sub_project
                           FOREIGN KEY (sub_project_id) REFERENCES SUB_PROJECT(id)
@@ -151,6 +152,7 @@ CREATE TABLE SUB_TASK (
                           start_date DATE NOT NULL,
                           end_date DATE NOT NULL,
                           status ENUM('NOT_STARTED', 'IN_PROGRESS', 'COMPLETED') NOT NULL DEFAULT 'NOT_STARTED',
+                          allocation_percent INT NOT NULL DEFAULT 100,
 
                           CONSTRAINT fk_sub_task_task
                               FOREIGN KEY (task_id) REFERENCES TASK(id)
