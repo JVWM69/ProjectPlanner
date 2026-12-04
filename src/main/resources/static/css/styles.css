@@ -1,0 +1,102 @@
+/* Minimal helper styles on top of Bootstrap 5.3 — almost everything else uses standard Bootstrap classes */
+
+:root {
+    --surface-page: #f6f8fb;
+    --surface-subtle: #f8fafc;
+    --border-subtle: #e6eaf0;
+    --indigo-accent: #4f46e5;
+    --indigo-soft: #eef2ff;
+}
+
+body {
+    background-color: var(--surface-page);
+    color: #0f172a;
+    min-block-size: 100dvh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Brand square icon ("S") and user initials circle ("WL") */
+.brand-mark {
+    inline-size: 2.125rem;
+    block-size: 2.125rem;
+    background-color: #272459;
+}
+
+.avatar-circle {
+    inline-size: 2.375rem;
+    block-size: 2.375rem;
+    background-color: var(--indigo-accent);
+    font-size: 0.85rem;
+}
+
+/* Top navigation links + active pill styled via aria-current="page" */
+.top-nav-list {
+    display: flex;
+    flex-wrap: wrap;
+    flex-wrap: balance;
+    align-items: safe center;
+    gap: 0.5rem;
+}
+
+.top-nav-link {
+    color: #64748b;
+    text-decoration: none;
+    padding-block: 0.4rem;
+    padding-inline: 1rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    font-size: 0.925rem;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.top-nav-link:hover {
+    color: #0f172a;
+    background-color: #f1f5f9;
+}
+
+.top-nav-link[aria-current="page"] {
+    background-color: #0f172a;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* Outer board panel and inner task/milestone cards */
+.board-panel {
+    border: 1px solid var(--border-subtle);
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+}
+
+.task-card {
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.75rem;
+}
+
+/* Colored left status bars for Bottlenecks */
+.status-slightly-behind {
+    border-inline-start: 6px solid #10b981;
+}
+
+.status-behind {
+    border-inline-start: 6px solid #f59e0b;
+}
+
+.status-very-behind {
+    border-inline-start: 6px solid #ef4444;
+}
+
+/* Soft indigo/slate pill helpers to complement Bootstrap's built-in *-subtle badges */
+.badge-soft-indigo {
+    background-color: var(--indigo-soft);
+    color: var(--indigo-accent);
+}
+
+.badge-soft-neutral {
+    background-color: #f1f5f9;
+    color: #475569;
+}
+
+.text-indigo {
+    color: var(--indigo-accent);
+}
+
