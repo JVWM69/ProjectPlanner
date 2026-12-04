@@ -1,9 +1,11 @@
 package projectplanner.Model;
 
 import org.junit.jupiter.api.Test;
+import projectplanner.dto.UserDTO;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -18,6 +20,7 @@ class NodeTest {
         assertEquals(1, projectNode.getItem().id());
         assertEquals("Alpha Project", projectNode.getItem().title());
         assertTrue(projectNode.getChildren().isEmpty());
+        assertNull(projectNode.getAssignedUser());
     }
 
     @Test
@@ -48,5 +51,19 @@ class NodeTest {
         Node actualSubTaskNode = actualTaskNode.getChildren().get(0);
         assertEquals(subTask, actualSubTaskNode.getItem());
         assertTrue(actualSubTaskNode.getChildren().isEmpty());
+    }
+
+    @Test
+    void nodeStoresAssignedUserAndUserDtoChecksSkills() {
+        Skill javaSkill = new Skill(1, "Java");
+        UserDTO user = new UserDTO(5, 1, "sofie", "Sofie Holm", "EMPLOYEE", new BigDecimal("7.40"), List.of(javaSkill));
+        Task task = new Task(100, 10, "Implement Service", new BigDecimal("6.00"), 5, 1);
+
+        Node taskNode = new Node(task, user);
+
+        assertEquals(user, taskNode.getAssignedUser());
+        assertTrue(user.hasSkill(null));
+        assertTrue(user.hasSkill(1));
+        assertFalse(user.hasSkill(99));
     }
 }

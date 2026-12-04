@@ -11,10 +11,10 @@ import org.springframework.ui.ModelMap;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 import projectplanner.Model.Node;
 import projectplanner.Model.Project;
+import projectplanner.Model.Task;
 import projectplanner.ProjectPlannerApplication;
 
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -55,31 +55,33 @@ class ProjectControllerTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void pickTreePopulatesModelWithProjectsMapAndReturnsProjectsView() {
+    void pickTreePopulatesModelWithProjectsListAndReturnsPickProjectView() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
         ModelMap model = new ModelMap();
 
         String view = projectController.pickTree(session, model);
 
-        assertEquals("projects", view);
+        assertEquals("pick-project", view);
         Object attribute = model.get("projects");
         assertNotNull(attribute);
-        assertInstanceOf(Map.class, attribute);
+        assertInstanceOf(List.class, attribute);
 
-        Map<Integer, List<Project>> projectsMap = (Map<Integer, List<Project>>) attribute;
-        assertTrue(projectsMap.containsKey(projectId));
+        List<Project> projectsList = (List<Project>) attribute;
+        assertEquals(1, projectsList.size());
+        assertEquals(projectId, projectsList.get(0).id());
+        assertEquals("Controller Project", projectsList.get(0).title());
     }
 
     @Test
-    void getTreePopulatesModelWithProjectTreeNodeAndReturnsProjectsView() {
+    void getTreePopulatesModelWithProjectTreeNodeAndReturnsTreeView() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
         ModelMap model = new ModelMap();
 
         String view = projectController.getTree(projectId, session, model);
 
-        assertEquals("projects", view);
+        assertEquals("tree", view);
         Object attribute = model.get("projects");
         assertNotNull(attribute);
         assertInstanceOf(Node.class, attribute);
@@ -96,8 +98,14 @@ class ProjectControllerTest {
     }
 
     @Test
+    void getTreeRedirectsWhenProjectDoesNotExist() {
+        assertEquals("redirect:/projects", projectController.getTree(99999, new MockHttpSession(), new ModelMap()));
+    }
+
+    @Test
     void selectProjectRedirectsToGetProjectEndpoint() {
         assertEquals("redirect:/projects/" + projectId, projectController.selectProject(projectId));
+        assertEquals("redirect:/projects/" + projectId, projectController.pickedTree(projectId));
     }
 
     @Test
@@ -133,11 +141,11 @@ class ProjectControllerTest {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
         ModelMap model = new ModelMap();
-        assertEquals("projects", projectController.getTree(projectId, session, model));
+        assertEquals("tree", projectController.getTree(projectId, session, model));
 
         Node projectNode = (Node) model.get("projects");
         List<Node> taskNodes = projectNode.getChildren().get(0).getChildren();
-        assertEquals(2, taskNodes.size()); // Both original task + teammate's concurrently uploaded task are shown!
+        assertEquals(2, taskNodes.size());
 
         Node assignedTaskNode = taskNodes.stream()
                 .filter(n -> n.getItem().id() == taskId)
@@ -145,5 +153,62 @@ class ProjectControllerTest {
                 .orElseThrow();
         assertEquals(chefId, assignedTaskNode.getAssignedUser().id());
         assertEquals(chefId, assignedTaskNode.getChildren().get(0).getAssignedUser().id());
+    }
+
+    @Test
+    void assignEndpointsAddFlashErrorWhenTaskOrSubTaskIsMissing() {
+        RedirectAttributesModelMap taskRedirectAttrs = new RedirectAttributesModelMap();
+        assertEquals("redirect:/projects/" + projectId,
+                projectController.assignUserToTask(projectId, 99999, 1, taskRedirectAttrs));
+        assertEquals("Could not assign user to task", taskRedirectAttrs.getFlashAttributes().get("error"));
+
+        RedirectAttributesModelMap subTaskRedirectAttrs = new RedirectAttributesModelMap();
+        assertEquals("redirect:/projects/" + projectId,
+                projectController.assignUserToSubTask(projectId, 99999, 1, subTaskRedirectAttrs));
+        assertEquals("Could not assign user to subtask", subTaskRedirectAttrs.getFlashAttributes().get("error"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void devLoginPopulatesSessionAndDashboardBoardColumns() {
+        Integer subProjectId = jdbcTemplate.queryForObject("SELECT id FROM SUB_PROJECT WHERE name = 'Phase 1'", Integer.class);
+        Integer chefId = jdbcTemplate.queryForObject("SELECT id FROM `USER` WHERE username = 'Chef'", Integer.class);
+
+        // 1. Assigned over-budget task (shows in both 'projects' / today's work AND 'bottlenecks')
+        jdbcTemplate.update("""
+                INSERT INTO TASK (sub_project_id, assigned_user_id, title, estimated_hours, actual_hours, start_date, end_date, status)
+                VALUES (?, ?, 'Assigned Bottleneck Task', 5.00, 8.00, '2026-03-01', '2099-12-31', 'IN_PROGRESS')
+                """, subProjectId, chefId);
+
+        // 2. Unassigned future task (shows in 'backlog')
+        jdbcTemplate.update("""
+                INSERT INTO TASK (sub_project_id, assigned_user_id, title, estimated_hours, actual_hours, start_date, end_date, status)
+                VALUES (?, NULL, 'Unassigned Backlog Task', 6.00, 0.00, '2026-03-01', '2099-12-31', 'NOT_STARTED')
+                """, subProjectId);
+
+        MockHttpSession session = new MockHttpSession();
+        ModelMap model = new ModelMap();
+        String view = projectController.devLogin(1, chefId, session, model);
+
+        assertEquals("dashboard", view);
+        assertEquals(1, session.getAttribute("organization_id"));
+        assertEquals(chefId, session.getAttribute("user_id"));
+
+        List<Node> todaysWork = (List<Node>) model.get("projects");
+        List<Task> bottlenecks = (List<Task>) model.get("bottlenecks");
+        List<Node> backlog = (List<Node>) model.get("backlog");
+        List<Project> allProjects = (List<Project>) model.get("allProjects");
+
+        assertEquals(1, todaysWork.size());
+        assertEquals("Assigned Bottleneck Task", todaysWork.get(0).getItem().title());
+
+        assertEquals(1, bottlenecks.size());
+        assertEquals("Assigned Bottleneck Task", bottlenecks.get(0).title());
+
+        assertEquals(1, backlog.size());
+        assertEquals("Unassigned Backlog Task", backlog.get(0).getItem().title());
+
+        assertEquals(1, allProjects.size());
+        assertEquals(projectId, allProjects.get(0).id());
     }
 }

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SST · Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link href="../static/styles.css" th:href="@{/styles.css}" rel="stylesheet">
+    <style>.board-panel > div:last-child { max-height: 18rem; overflow-y: auto; overflow-x: hidden; }</style>
+</head>
+<body>
+<div class="d-flex flex-column gap-3">
+    <article class="task-card p-3" th:each="projects : ${projects}">
+        <header class="d-flex align-items-start justify-content-between gap-2 mb-1">
+            <h3 class="fs-6 fw-semibold mb-0" th:text="${projects.title()}">Dashboard Wireframes 1 &amp; 2</h3>
+        </header>
+    </article>
+</div>
+
+
+</body>
+</html>
