@@ -20,13 +20,20 @@ public class ProjectService {
     }
 
 
-    public Map<Integer, List<Project>> getProjects(HttpSession session) {
+    public List<Project> getProjects(HttpSession session) {
         // we call repo to extract all realted projects
-        List<Project> projects = projectRepository.findAllProject(session);
-        //we return a Map that has an integer representing their id and a List full our returned projects
-        return projects.stream()
-                .collect(Collectors.groupingBy(Project::id));
+        return projectRepository.findAllProject(session);
     }
+
+    public List<Node> getUnassignedTasks(){
+        List<PlanItem> planitems = projectRepository.findAllTasksByAssigned(null);
+        ArrayList<Node> nodes = new ArrayList<>();
+        for(PlanItem i : planitems){
+            nodes.add(new Node(i));
+        }
+        return nodes;
+    }
+
 
     public List<UserDTO> getUsersWithSkills(HttpSession session) {
         // we get users orgId
@@ -47,7 +54,8 @@ public class ProjectService {
     }
 
     public ArrayList<Node> findUsers(HttpSession session){
-      List<PlanItem> planitems = projectRepository.findAllTasksByAssigned(session);
+        Object userId = session.getAttribute("user_id");
+      List<PlanItem> planitems = projectRepository.findAllTasksByAssigned(userId);
         ArrayList<Node> nodes = new ArrayList<>();
         for(PlanItem i : planitems){
             nodes.add(new Node(i));

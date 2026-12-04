@@ -31,8 +31,21 @@ public class ProjectRepository {
         return db.query(sql, DataClassRowMapper.newInstance(Project.class), session.getAttribute("organization_id"));
     }
 
-    public List<PlanItem> findAllTasksByAssigned(HttpSession session) {
-        Object userId = session.getAttribute("user_id");
+    public List<PlanItem> findAllTasksByAssigned(Object userId) {
+        if (userId == null) {
+            List<Task> tasks = db.query(
+                    "SELECT id, sub_project_id, title, estimated_hours, assigned_user_id, required_skill_id FROM TASK WHERE assigned_user_id IS NULL",
+                    DataClassRowMapper.newInstance(Task.class)
+            );
+            List<SubTask> subTasks = db.query(
+                    "SELECT id, task_id, title, estimated_hours, assigned_user_id, required_skill_id FROM SUB_TASK WHERE assigned_user_id IS NULL",
+                    DataClassRowMapper.newInstance(SubTask.class)
+            );
+            List<PlanItem> items = new ArrayList<>(tasks);
+            items.addAll(subTasks);
+            return items;
+        }
+
 
         String taskSql = """
             SELECT id, sub_project_id, title, estimated_hours, assigned_user_id, required_skill_id
