@@ -21,52 +21,14 @@ class LoginControllerTest {
     @Autowired
     private LoginController loginController;
 
-    @Test
-    void register() {
-        ModelMap model = new ModelMap();
-        String view = loginController.register("William", "54321", "New Org", "87654321", model);
-
-        assertEquals("login", view);
-        assertEquals("William", model.get("username"));
-    }
-
-    @Test
-    void registerFailureRedirectsToRoot() {
-        ModelMap model = new ModelMap();
-        String view = loginController.register("", "", "", "", model);
-
-        assertEquals("redirect:/", view);
-        assertEquals("Registration failed", model.get("error"));
-    }
-
-    @Test
-    void registerMember() {
-        ModelMap model = new ModelMap();
-        MockHttpSession session = new MockHttpSession();
-        session.setAttribute("organization_id", 1);
-        String view = loginController.registerMember("Member1", "54321", model, session);
-
-        assertEquals("login", view);
-        assertEquals("Member1", model.get("username"));
-    }
-
-    @Test
-    void registerMemberFailureRedirectsToRoot() {
-        MockHttpSession session = new MockHttpSession();
-        session.setAttribute("organization_id", 1);
-
-        ModelMap errorModel = new ModelMap();
-        String view = loginController.registerMember("", "54321", errorModel, session);
-
-        assertEquals("redirect:/", view);
-        assertEquals("Registration failed", errorModel.get("error"));
-    }
+    @Autowired
+    private RegisterController registerController;
 
     @Test
     void registerChefThenLoginAndRegisterMemberEndToEnd() {
         // 1. Register new organization + CHEF
         ModelMap registerModel = new ModelMap();
-        assertEquals("login", loginController.register("ChefJensen", "secret", "Acme Corp", null, registerModel));
+        assertEquals("login", registerController.register("ChefJensen", "secret", "Acme Corp", null, registerModel));
 
         // 2. Log in as CHEF (populates organization_id and organization_name in session)
         MockHttpSession chefSession = new MockHttpSession();
@@ -78,7 +40,7 @@ class LoginControllerTest {
 
         // 3. Register an EMPLOYEE under the CHEF's organization session
         ModelMap memberModel = new ModelMap();
-        String memberView = loginController.registerMember("EmployeeJensen", "empPass", memberModel, chefSession);
+        String memberView = registerController.registerMember("EmployeeJensen", "empPass", memberModel, chefSession);
         assertEquals("login", memberView);
         assertEquals("EmployeeJensen", memberModel.get("username"));
     }
@@ -100,24 +62,6 @@ class LoginControllerTest {
         String view = loginController.getLogin(response);
 
         assertEquals("login", view);
-        assertEquals("public, max-age=300", response.getHeader("Cache-Control"));
-    }
-
-    @Test
-    void getRegister() {
-        MockHttpServletResponse response = new MockHttpServletResponse();
-        String view = loginController.getRegister(response);
-
-        assertEquals("register", view);
-        assertEquals("public, max-age=300", response.getHeader("Cache-Control"));
-    }
-
-    @Test
-    void getRegisterMemeber() {
-        MockHttpServletResponse response = new MockHttpServletResponse();
-        String view = loginController.getRegisterMemeber(response);
-
-        assertEquals("registerMember", view);
         assertEquals("public, max-age=300", response.getHeader("Cache-Control"));
     }
 }

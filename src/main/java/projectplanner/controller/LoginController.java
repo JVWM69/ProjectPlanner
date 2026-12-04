@@ -22,40 +22,10 @@ public class LoginController {
     public String login(@RequestParam(required = false) String email, @RequestParam(required = false) String password, HttpSession session, ModelMap model){
         if(userService.checkLogin(email,password,session) == 1) {
             model.addAttribute("email", email);
-            System.out.println("login succsess");
+            System.out.println("login success");
             return "redirect:/";
         }else {
             System.out.println("login failed");
-            return "redirect:/";
-        }
-    }
-
-    @PostMapping("/register")
-    public String register(@RequestParam(required = false) String username, @RequestParam(required = false) String password,@RequestParam(required = false)String name,@RequestParam(required = false) String cvr_number, ModelMap model){
-        if(userService.registerLogin(username,password,name,cvr_number) == 1) {
-            System.out.println("user made");
-            model.addAttribute("username", username);
-            return "login";
-        }else{
-            System.out.println("error");
-            model.addAttribute("error", "Registration failed");
-
-            return "redirect:/";
-        }
-    }
-
-
-
-    @PostMapping("/register/member")
-    public String registerMember(@RequestParam(required = false) String username, @RequestParam(required = false) String password, ModelMap model,HttpSession session){
-        if(userService.registerMemberLogin(username,password,session) == 1) {
-            System.out.println("user made");
-            model.addAttribute("username", username);
-            return "login";
-        }else{
-            System.out.println("error");
-            model.addAttribute("error", "Registration failed");
-
             return "redirect:/";
         }
     }
@@ -65,20 +35,4 @@ public class LoginController {
         response.setHeader("Cache-Control", "public, max-age=300");
         return "login";
     }
-
-    @GetMapping("/register")
-    public String getRegister(HttpServletResponse response){
-        response.setHeader("Cache-Control", "public, max-age=300");
-        return "register";
-    }
-
-    @GetMapping("/register/member")
-    public String getRegisterMemeber(HttpServletResponse response){
-        response.setHeader("Cache-Control", "public, max-age=300");
-        return "registerMember";
-    }
-
-
-
-
 }
