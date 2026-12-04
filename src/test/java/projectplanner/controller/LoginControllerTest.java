@@ -16,15 +16,15 @@ import static org.junit.jupiter.api.Assertions.*;
         executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD,
         scripts = {"classpath:h2init.sql"}
 )
-class UserControllerTest {
+class LoginControllerTest {
 
     @Autowired
-    private UserController userController;
+    private LoginController loginController;
 
     @Test
     void register() {
         ModelMap model = new ModelMap();
-        String view = userController.register("William", "54321", "New Org", "87654321", model);
+        String view = loginController.register("William", "54321", "New Org", "87654321", model);
 
         assertEquals("login", view);
         assertEquals("William", model.get("username"));
@@ -33,7 +33,7 @@ class UserControllerTest {
     @Test
     void registerFailureRedirectsToRoot() {
         ModelMap model = new ModelMap();
-        String view = userController.register("", "", "", "", model);
+        String view = loginController.register("", "", "", "", model);
 
         assertEquals("redirect:/", view);
         assertEquals("Registration failed", model.get("error"));
@@ -44,7 +44,7 @@ class UserControllerTest {
         ModelMap model = new ModelMap();
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
-        String view = userController.registerMember("Member1", "54321", model, session);
+        String view = loginController.registerMember("Member1", "54321", model, session);
 
         assertEquals("login", view);
         assertEquals("Member1", model.get("username"));
@@ -56,7 +56,7 @@ class UserControllerTest {
         session.setAttribute("organization_id", 1);
 
         ModelMap errorModel = new ModelMap();
-        String view = userController.registerMember("", "54321", errorModel, session);
+        String view = loginController.registerMember("", "54321", errorModel, session);
 
         assertEquals("redirect:/", view);
         assertEquals("Registration failed", errorModel.get("error"));
@@ -66,19 +66,19 @@ class UserControllerTest {
     void registerChefThenLoginAndRegisterMemberEndToEnd() {
         // 1. Register new organization + CHEF
         ModelMap registerModel = new ModelMap();
-        assertEquals("login", userController.register("ChefJensen", "secret", "Acme Corp", null, registerModel));
+        assertEquals("login", loginController.register("ChefJensen", "secret", "Acme Corp", null, registerModel));
 
         // 2. Log in as CHEF (populates organization_id and organization_name in session)
         MockHttpSession chefSession = new MockHttpSession();
         ModelMap loginModel = new ModelMap();
-        String loginView = userController.login("chefjensen@acmecorp.com", "secret", chefSession, loginModel);
+        String loginView = loginController.login("chefjensen@acmecorp.com", "secret", chefSession, loginModel);
         assertEquals("redirect:/", loginView);
         assertEquals("Acme Corp", chefSession.getAttribute("organization_name"));
         assertNotNull(chefSession.getAttribute("organization_id"));
 
         // 3. Register an EMPLOYEE under the CHEF's organization session
         ModelMap memberModel = new ModelMap();
-        String memberView = userController.registerMember("EmployeeJensen", "empPass", memberModel, chefSession);
+        String memberView = loginController.registerMember("EmployeeJensen", "empPass", memberModel, chefSession);
         assertEquals("login", memberView);
         assertEquals("EmployeeJensen", memberModel.get("username"));
     }
@@ -87,7 +87,7 @@ class UserControllerTest {
     void loginFailureRedirectsToRootWithoutSessionAttributes() {
         MockHttpSession loginSession = new MockHttpSession();
         ModelMap loginModel = new ModelMap();
-        String view = userController.login("none@acmecorp.com", "wrong", loginSession, loginModel);
+        String view = loginController.login("none@acmecorp.com", "wrong", loginSession, loginModel);
 
         assertEquals("redirect:/", view);
         assertNull(loginSession.getAttribute("user_id"));
@@ -97,7 +97,7 @@ class UserControllerTest {
     @Test
     void getLogin() {
         MockHttpServletResponse response = new MockHttpServletResponse();
-        String view = userController.getLogin(response);
+        String view = loginController.getLogin(response);
 
         assertEquals("login", view);
         assertEquals("public, max-age=300", response.getHeader("Cache-Control"));
@@ -106,7 +106,7 @@ class UserControllerTest {
     @Test
     void getRegister() {
         MockHttpServletResponse response = new MockHttpServletResponse();
-        String view = userController.getRegister(response);
+        String view = loginController.getRegister(response);
 
         assertEquals("register", view);
         assertEquals("public, max-age=300", response.getHeader("Cache-Control"));
@@ -115,7 +115,7 @@ class UserControllerTest {
     @Test
     void getRegisterMemeber() {
         MockHttpServletResponse response = new MockHttpServletResponse();
-        String view = userController.getRegisterMemeber(response);
+        String view = loginController.getRegisterMemeber(response);
 
         assertEquals("registerMember", view);
         assertEquals("public, max-age=300", response.getHeader("Cache-Control"));
