@@ -38,6 +38,9 @@ class UserRepositoryTest {
         assertNotNull(loginSession.getAttribute("user_id"));
         assertEquals(1, loginSession.getAttribute("organization_id"));
         assertEquals("Test Organization", loginSession.getAttribute("organization_name"));
+
+        MockHttpSession caseInsensitiveSession = new MockHttpSession();
+        assertEquals(1, userRepository.loginCheck("  WILLIAM@TestOrganization.COM  ", "54321", caseInsensitiveSession));
     }
 
     @Test

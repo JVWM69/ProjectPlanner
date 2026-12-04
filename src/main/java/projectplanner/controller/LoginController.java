@@ -44,6 +44,8 @@ public class LoginController {
         }
     }
 
+
+
     @PostMapping("/register/member")
     public String registerMember(@RequestParam(required = false) String username, @RequestParam(required = false) String password, ModelMap model,HttpSession session){
         if(userService.registerMemberLogin(username,password,session) == 1) {

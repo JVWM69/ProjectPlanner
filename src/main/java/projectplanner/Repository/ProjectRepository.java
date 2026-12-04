@@ -4,11 +4,7 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.jdbc.core.DataClassRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
-import projectplanner.Model.Project;
-import projectplanner.Model.Skill;
-import projectplanner.Model.SubProject;
-import projectplanner.Model.SubTask;
-import projectplanner.Model.Task;
+import projectplanner.Model.*;
 import projectplanner.dto.UserDTO;
 
 import java.sql.ResultSet;
@@ -33,6 +29,54 @@ public class ProjectRepository {
         // we grab all projects belonging to the logged in organization and map name to title so it fits our Project record
         String sql = "SELECT id, name AS title, start_date, end_date FROM PROJECT WHERE organization_id = ?";
         return db.query(sql, DataClassRowMapper.newInstance(Project.class), session.getAttribute("organization_id"));
+    }
+
+    public List<PlanItem> findAllTasksByAssigned(Object userId) {
+        if (userId == null) {
+            List<Task> tasks = db.query(
+                    "SELECT id, sub_project_id, title, estimated_hours, assigned_user_id, required_skill_id FROM TASK WHERE assigned_user_id IS NULL",
+                    DataClassRowMapper.newInstance(Task.class)
+            );
+            List<SubTask> subTasks = db.query(
+                    "SELECT id, task_id, title, estimated_hours, assigned_user_id, required_skill_id FROM SUB_TASK WHERE assigned_user_id IS NULL",
+                    DataClassRowMapper.newInstance(SubTask.class)
+            );
+            List<PlanItem> items = new ArrayList<>(tasks);
+            items.addAll(subTasks);
+            return items;
+        }
+
+
+        String taskSql = """
+            SELECT id, sub_project_id, title, estimated_hours, assigned_user_id, required_skill_id
+            FROM TASK
+            WHERE assigned_user_id = ?
+            """;
+        List<Task> tasks = db.query(taskSql, DataClassRowMapper.newInstance(Task.class), userId);
+
+        String subTaskSql = """
+            SELECT id, task_id, title, estimated_hours, assigned_user_id, required_skill_id
+            FROM SUB_TASK
+            WHERE assigned_user_id = ?
+            """;
+        List<SubTask> subTasks = db.query(subTaskSql, DataClassRowMapper.newInstance(SubTask.class), userId);
+
+        List<PlanItem> items = new ArrayList<>(tasks);
+        items.addAll(subTasks);
+        return items;
+    }
+
+    public List<Task> findBottleneckTasks(HttpSession session) {
+        String sql = """
+            SELECT t.id, t.sub_project_id, t.title, t.estimated_hours, t.assigned_user_id, t.required_skill_id
+            FROM TASK t
+            JOIN SUB_PROJECT sp ON t.sub_project_id = sp.id
+            JOIN PROJECT p ON sp.project_id = p.id
+            WHERE p.organization_id = ?
+              AND t.status <> 'COMPLETED'
+              AND (t.actual_hours > t.estimated_hours OR t.end_date < CURRENT_DATE)
+            """;
+        return db.query(sql, DataClassRowMapper.newInstance(Task.class), session.getAttribute("organization_id"));
     }
 
     public Project findProjectById(int projectId) {
@@ -148,6 +192,8 @@ public class ProjectRepository {
         List<AssignmentRequirement> rows = db.query(sql, DataClassRowMapper.newInstance(AssignmentRequirement.class), subTaskId);
         return rows.isEmpty() ? null : rows.get(0);
     }
+
+
 
     public int assignUserToTask(int taskId, Integer userId) {
         // updates the assigned user on task and also works if userId is null when unassigning

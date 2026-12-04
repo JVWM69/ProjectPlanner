@@ -24,14 +24,19 @@ public class ProjectController {
         this.timeCalculationService = timeCalculationService;
     }
 
-    @GetMapping("/projects")
+    @GetMapping("/project")
     public String pickTree(HttpSession session, ModelMap model) {
-        Map<Integer, List<Project>> projects = projectService.getProjects(session);
+        List<Project> projects = projectService.getProjects(session);
         model.addAttribute("projects", projects);
-        return "projects";
+        return "pick-project";
     }
 
-    @GetMapping("/projects/{projectId}")
+    @PostMapping("/project")
+    public String pickedTree(@PathVariable int projectId){
+        return "redirect:/projects/"+projectId;
+    }
+
+    @GetMapping("/project/{projectId}")
     public String getTree(@PathVariable int projectId, HttpSession session, ModelMap model) {
         Node projectTree = projectService.getProjectTree(projectId);
         if (projectTree == null) {
@@ -42,13 +47,35 @@ public class ProjectController {
         model.addAttribute("totalHours", timeCalculationService.calcTotalHours(projectTree));
         model.addAttribute("dailyHours", timeCalculationService.calcDailyHours(projectTree));
         model.addAttribute("dailyHoursPerUser", timeCalculationService.calcDailyHoursPerUser(projectTree));
-        return "projects";
+        return "tree";
     }
 
-    @PostMapping("/projects/project")
+    @PostMapping("/project/project")
     public String selectProject(@RequestParam int projectId) {
         return "redirect:/projects/" + projectId;
     }
+
+    // TODO: Remove once login page is finished
+    @GetMapping("/dev-login")
+    public String devLogin(
+            @RequestParam(defaultValue = "1") int orgId,
+            @RequestParam(defaultValue = "1") int userId,
+            HttpSession session,
+            ModelMap model
+    ) {
+        session.setAttribute("organization_id", orgId);
+        session.setAttribute("user_id", userId);
+        session.setAttribute("organization_name", "Nordic Tech ApS");
+        // Load whatever data your dashboard needs here (or redirect:/dashboard if you have @GetMapping("/dashboard"))
+        model.addAttribute("projects", projectService.findUsers(session));
+        model.addAttribute("bottlenecks",projectService.findBottleNecks(session));
+        model.addAttribute("backlog", projectService.getUnassignedTasks());
+        model.addAttribute("allProjects", projectService.getProjects(session));
+        return "dashboard";
+    }
+
+
+
 
     @PostMapping("/projects/task/assign")
     public String assignUserToTask(
