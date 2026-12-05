@@ -1,0 +1,165 @@
+<!-- Angiver, at dokumentet bruger HTML5 -->
+<!DOCTYPE html>
+<!-- Sidens grundelement med dansk sprog og Thymeleaf-understøttelse -->
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<!-- Sidens metadata, titel og stylesheets -->
+<head>
+    <!-- Tegnsæt og visning tilpasset skærmstørrelsen -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Teksten, der vises i browserfanen -->
+    <title>Forside - Super Project Planner</title>
+    <!-- Opretter forbindelse til Google Fonts for hurtigere indlæsning -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <!-- Henter skrifttypen Inter -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <!-- Indlæser sidens lokale CSS -->
+    <link rel="stylesheet" th:href="@{/css/frontpage.css}">
+</head>
+<body>
+
+<!-- Sidens navigation og link til login -->
+<header class="navbar">
+    <!-- Logo-link, der fører tilbage til forsiden -->
+    <a class="brand" th:href="@{/}" aria-lable="SPP - forside">
+        <span class="brand-icon" aria-hidden="true">S</span>
+        <span class="brand-name">SPP</span>
+    </a>
+
+    <!-- Links til sidens sektioner og oprettelse af organisation -->
+    <nav aria-lable="Hovedmenu">
+        <ul class="nav-link">
+            <li><a th:href="@{/}" class="active" aria-current="page">Forside</a></li>
+            <li><a href="#features">About</a> </li>
+            <li><a th:href="@{/projects/new}">Lav ny organization</a><li>
+            <li><a href="#sneak-peek">Sneak peek</a> </li>
+        </ul>
+        </nav>
+
+        <!-- Login-link -->
+        <a class="pill pill-dark" th:href="@{/login}">Log in</a>
+    </header>
+
+    <!-- Sidens primære indhold -->
+    <main>
+
+        <!-- Introduktion med banner, handlingsknapper og kort beskrivelse -->
+        <section class="hero" aria-labelledby="hero-title">
+            <h1 id="hero-title" class="visually-hidden">Super Project Planner - Project planning running smoothly</h1>
+            <img class="hero banner" th:src="@{/images/hero-banner.png}" src="images/hero-banner.png" alt="">
+
+            <div class="hero-content">
+                <div class="hero-ctas">
+                    <a class="pill pill-ghost" href="#sneak-peek">Sneak peek</a>
+                    <a class="pill pill-light" th:href="@{/dashboard}">Open Dashboard →</a>
+                </div>
+                <p class="hero-text">
+                    Everything you need to create organizations, onboard members, and streamline daily workflows in one unified workspace.
+                </p>
+            </div>
+        </section>
+
+
+        <!-- Oversigt over produktets funktioner -->
+        <section class="features" id="features" aria-labelledby="features-title">
+            <div class="section-header">
+                <p class="eyebrow">Features</p>
+                <h2 id="features-title">Everything you need to run smoothly</h2>
+                <p class="section-sub">Designed to scale with your organization form day one</p>
+            </div>
+
+            <div class="features-grid">
+                <article class="feature">
+                    <div class="feature-icon" style="background: #eef2ff" aria-hidden="true">⚡</div>
+                    <h3>Instant Setup</h3>
+                    <p>Launch a new organization workspace in under two minutes with zero friction.</p>
+                </article>
+                <article class="feature">
+                    <div class="feature-icon" style="background: #ecfdf5" aria-hidden="true">🔒</div>
+                    <h3>Secure Login</h3>
+                    <p>Enterprise-grade authentication and role-based access control built in.</p>
+                </article>
+                <article class="feature">
+                    <div class="feature-icon" style="background: #fef3c7" aria-hidden="true">👥</div>
+                    <h3>Team Spaces</h3>
+                    <p>Organize departments, projects, and members with clean shared visibility.</p>
+                </article>
+                <article class="feature">
+                    <div class="feature-icon" style="background: #f3e8ff" aria-hidden="true">📊</div>
+                    <h3>Live Insights</h3>
+                    <p>Monitor key activity metrics and progress across every active project.</p>
+                </article>
+                <article class="feature">
+                    <div class="feature-icon" style="background: #e0f2fe" aria-hidden="true">🔄</div>
+                    <h3>Real-TIme Sync</h3>
+                    <p>Every update propagates imediatley so your team never works on stale data.</p>
+                </article>
+                <article class="feature">
+                    <div class="feature-icon" style="background: #ffe4e6" aria-hidden="true">🧩</div>
+                    <h3>Flexible workflows</h3>
+                    <p>Adapt views, cards, and notifications to match how your team actually works.</p>
+                </article>
+            </div>
+        </section>
+
+
+        <!-- Forhåndsvisning af arbejdsområder og funktioner -->
+        <section class="cards-section" id="sneak-peek" aria-labelledby="cards-title">
+            <h2 id="cards-title" class="visually-hidden">Sneak peek</h2>
+
+            <div class="cards-row">
+                <article class="title-card">
+                    <div class="card-visual card-visual-indigo" aria-hidden="true">
+                        <div class="mini-ui">
+                            <span class="bar bar-accent" style="background: rgba(129, 149, 248, 0.9)"></span>
+                            <span class="bar bar-long"></span>
+                            <span class="bar bar-short"></span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-eyebrow">Workspace</p>
+                        <h3>Unified Team Hub</h3>
+                        <p class="card-text">Bring every department, document, and milestone together into a single clean dashboard.</p>
+                        <a class="card-link" href="#">Learn more →</a>
+                    </div>
+                </article>
+
+                <article class="title-card">
+                    <div class="card-visual card-visual-slate" aria-hidden="true">
+                        <div class="mini-ui">
+                            <span class="bar bar-accent" style="background: rgba(56, 189, 248, 0.9)"></span>
+                            <span class="bar bar-long"></span>
+                            <span class="bar bar-short"></span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-eyebrow">Organizations</p>
+                        <h3>Multi-Org Management</h3>
+                        <p class="card-text">Spin up dedicated organizations with isolated permissions, branding, and member directories.</p>
+                        <a class="card-link" href="#">Learn more →</a>
+                    </div>
+                </article>
+
+                <article class="title-card">
+                    <div class="card-visual card-visual-purple" aria-hidden="true">
+                        <div class="mini-ui">
+                            <span class="bar bar-accent" style="background: rgba(192, 132, 252, 0.9)"></span>
+                            <span class="bar bar-long"></span>
+                            <span class="bar bar-short"></span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-eyebrow">Snek Peek</p>
+                        <h3>Interactive Prototypes</h3>
+                        <p class="card-text">Preview upcoming modules and test login flows directly before rolling them out to users.</p>
+                        <a class="card-link" href="#">Learn more →</a>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+<!-- Afslutter dokumentets indhold -->
+</body>
+</html>
