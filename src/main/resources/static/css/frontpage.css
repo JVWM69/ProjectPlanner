@@ -1,3 +1,4 @@
+/* Farver, der genbruges på tværs af siden */
 :root {
     --ink: #0f172a;
     --indigo: #4f46e5;
@@ -7,8 +8,10 @@
     --white: #fff;
 }
 
+/* Beregner elementers størrelse inklusive padding og kant */
 * { box-sizing: border-box; }
 
+/* Grundlæggende typografi og farver for hele siden */
 body {
     margin: 0;
     background: var(--white);
@@ -16,6 +19,7 @@ body {
     font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
+/* Standardudseende for links og tastaturfokus */
 a { color: inherit; text-decoration: none; }
 
 a:focus-visible {
@@ -23,6 +27,7 @@ a:focus-visible {
     outline-offset: 2px;
 }
 
+/* Skjuler indhold visuelt, men lader skærmlæsere læse det */
 .visually-hidden {
     position: absolute;
     width: 1px;
@@ -32,6 +37,7 @@ a:focus-visible {
     white-space: nowrap;
 }
 
+/* Navigationsbjælke og logo */
 .navbar {
     display: flex;
     flex-wrap: wrap;
@@ -94,6 +100,7 @@ a:focus-visible {
     color: var(--ink);
 }
 
+/* Fælles udseende for knapper og links formet som piller */
 .pill {
     display: inline-flex;
     align-items: center;
@@ -132,7 +139,7 @@ a:focus-visible {
     outline-color: var(--white);
 }
 
-
+/* Forsidebanner med dekorative farvefelter */
 .hero {
     position: relative;
     min-height: 430px;
@@ -202,6 +209,7 @@ a:focus-visible {
 }
 
 
+/* Sektion med funktioner og tilhørende kort */
 .features {
     display: flex;
     flex-direction: column;
@@ -285,6 +293,7 @@ a:focus-visible {
 }
 
 
+/* Sektion med forhåndsvisningskort */
 .card-section {
     display: flex;
     justify-content: center;
@@ -380,12 +389,14 @@ a:focus-visible {
 .card-link:hover { text-decoration: underline; }
 
 
+/* Tilpasser afstande og kolonner til mindre skærme */
 @media (max-width: 1200px) {
     .navbar { padding-left: 32px; padding-right: 32px; }
     .features, .card-section { padding-left: 32px; padding-right: 32px; }
     .features-grid, .card-row { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 }
 
+/* Viser indholdet i én kolonne på mobil */
 @media (max-width: 720px) {
     .hero { min-height: 0; }
     .hero-content { padding-bottom: 40px; }

@@ -1,22 +1,33 @@
+<!-- Angiver, at dokumentet bruger HTML5 -->
 <!DOCTYPE html>
+<!-- Sidens grundelement med dansk sprog og Thymeleaf-understøttelse -->
 <html lang="da" xmlns:th="http://www.thymeleaf.org">
+<!-- Sidens metadata, titel og stylesheets -->
 <head>
+    <!-- Tegnsæt og visning tilpasset skærmstørrelsen -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Teksten, der vises i browserfanen -->
     <title>Forside - Super Project Planner</title>
+    <!-- Opretter forbindelse til Google Fonts for hurtigere indlæsning -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com">
+    <!-- Henter skrifttypen Inter -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <!-- Indlæser sidens lokale CSS -->
     <link rel="stylesheet" th:href="@{/css/frontpage.css}">
 </head>
 <body>
 
+<!-- Sidens navigation og link til login -->
 <header class="navbar">
+    <!-- Logo-link, der fører tilbage til forsiden -->
     <a class="brand" th:href="@{/}" aria-lable="SPP - forside">
         <span class="brand-icon" aria-hidden="true">S</span>
         <span class="brand-name">SPP</span>
     </a>
 
+    <!-- Links til sidens sektioner og oprettelse af organisation -->
     <nav aria-lable="Hovedmenu">
         <ul class="nav-link">
             <li><a th:href="@{/}" class="active" aria-current="page">Forside</a></li>
@@ -26,11 +37,14 @@
         </ul>
         </nav>
 
+        <!-- Login-link -->
         <a class="pill pill-dark" th:href="@{/login}">Log in</a>
     </header>
 
+    <!-- Sidens primære indhold -->
     <main>
 
+        <!-- Introduktion med banner, handlingsknapper og kort beskrivelse -->
         <section class="hero" aria-labelledby="hero-title">
             <h1 id="hero-title" class="visually-hidden">Super Project Planner - Project planning running smoothly</h1>
             <img class="hero banner" th:src="@{/images/hero-banner.png}" src="images/hero-banner.png" alt="">
@@ -47,6 +61,7 @@
         </section>
 
 
+        <!-- Oversigt over produktets funktioner -->
         <section class="features" id="features" aria-labelledby="features-title">
             <div class="section-header">
                 <p class="eyebrow">Features</p>
@@ -89,6 +104,7 @@
         </section>
 
 
+        <!-- Forhåndsvisning af arbejdsområder og funktioner -->
         <section class="cards-section" id="sneak-peek" aria-labelledby="cards-title">
             <h2 id="cards-title" class="visually-hidden">Sneak peek</h2>
 
@@ -144,5 +160,6 @@
         </section>
     </main>
 
+<!-- Afslutter dokumentets indhold -->
 </body>
 </html>
