@@ -75,6 +75,13 @@ public class ProjectController {
     }
 
 
+    @GetMapping("/teams")
+    public String getTeam(ModelMap model,HttpSession session){
+        model.addAttribute("users", projectService.getUsersWithSkills(session));
+
+        return "team";
+    }
+
 
 
     @PostMapping("/projects/task/assign")
