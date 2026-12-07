@@ -1,32 +1,40 @@
 <!DOCTYPE html>
-<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SST · Dashboard</title>
+    <title>SST · Projects</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
-    <link href="../static/styles.css" th:href="@{/styles.css}" rel="stylesheet">
+    <link href="../static/css/styles.css" th:href="@{/css/styles.css}" rel="stylesheet">
     <style>.board-panel > div:last-child { max-height: 18rem; overflow-y: auto; overflow-x: hidden; }</style>
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: Navbar}"></div>
-<div>
-    <button type="button" class="btn btn-primary rounded-pill">Add new project</button>
-</div>
-<div class="d-flex flex-column gap-3">
-    <article class="task-card p-3" th:each="project : ${projects}">
-        <form class="card" th:action="@{/project/{projectId}(projectId=${project.id()})}" method="post">
-            <button type="submit" class="btn text-start w-100 p-3">
-                <header class="d-flex align-items-start justify-content-between gap-2 mb-1">
-                    <h3 class="fs-6 fw-semibold mb-0" th:text="${project.title()}">
-                        Dashboard Wireframes 1 &amp; 2
-                    </h3>
-                </header>
-            </button>
-        </form>
-    </article>
-</div>
+
+<main class="container-xxl py-4 py-lg-5 px-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <h1 class="h4 fw-bold mb-0">Projects</h1>
+        <a class="btn btn-primary rounded-pill px-4 py-2 fw-semibold"
+           href="#" th:href="@{/addPlanItem}">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add new project
+        </a>
+    </div>
+
+    <div class="d-flex flex-column gap-3">
+        <article class="task-card p-3" th:each="project : ${projects}">
+            <form class="card" th:action="@{/project/{projectId}(projectId=${project.id()})}" method="post">
+                <button type="submit" class="btn text-start w-100 p-3">
+                    <header class="d-flex align-items-start justify-content-between gap-2 mb-1">
+                        <h2 class="fs-6 fw-semibold mb-0" th:text="${project.title()}">
+                            Dashboard Wireframes 1 &amp; 2
+                        </h2>
+                    </header>
+                </button>
+            </form>
+        </article>
+    </div>
+</main>
 
 
 </body>
