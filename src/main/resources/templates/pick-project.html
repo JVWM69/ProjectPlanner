@@ -11,10 +11,16 @@
 </head>
 <body>
 <div class="d-flex flex-column gap-3">
-    <article class="task-card p-3" th:each="projects : ${projects}">
-        <header class="d-flex align-items-start justify-content-between gap-2 mb-1">
-            <h3 class="fs-6 fw-semibold mb-0" th:text="${projects.title()}">Dashboard Wireframes 1 &amp; 2</h3>
-        </header>
+    <article class="task-card p-3" th:each="project : ${projects}">
+        <form class="card" th:action="@{/project/{projectId}(projectId=${project.id()})}" method="post">
+            <button type="submit" class="btn text-start w-100 p-3">
+                <header class="d-flex align-items-start justify-content-between gap-2 mb-1">
+                    <h3 class="fs-6 fw-semibold mb-0" th:text="${project.title()}">
+                        Dashboard Wireframes 1 &amp; 2
+                    </h3>
+                </header>
+            </button>
+        </form>
     </article>
 </div>
 
