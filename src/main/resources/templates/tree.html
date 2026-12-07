@@ -10,6 +10,8 @@
     <style>.board-panel > div:last-child { max-height: 18rem; overflow-y: auto; overflow-x: hidden; }</style>
 </head>
 <body>
+
+<div th:replace="~{fragments/navbar :: Navbar}"></div>
 <!-- Level 1: Root Project -->
 <div class="p-3">
     <h2 th:text="${projects.item.title()}">Project Title</h2>
