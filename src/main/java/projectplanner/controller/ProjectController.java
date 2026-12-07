@@ -33,14 +33,14 @@ public class ProjectController {
 
     @PostMapping("/project/{projectId}")
     public String pickedTree(@PathVariable int projectId){
-        return "redirect:/projects/"+projectId;
+        return "redirect:/project/"+projectId;
     }
 
     @GetMapping("/project/{projectId}")
     public String getTree(@PathVariable int projectId, HttpSession session, ModelMap model) {
         Node projectTree = projectService.getProjectTree(projectId);
         if (projectTree == null) {
-            return "redirect:/projects";
+            return "redirect:/project/project";
         }
         model.addAttribute("projects", projectTree);
         model.addAttribute("users", projectService.getUsersWithSkills(session));
