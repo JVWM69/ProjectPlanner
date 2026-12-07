@@ -11,31 +11,7 @@
 </head>
 <body>
 
-<!-- Top Navigation Bar -->
-<header class="bg-white border-bottom">
-    <div class="container-xxl py-2 px-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <!-- Brand -->
-        <a href="#" th:href="@{/}" class="d-inline-flex align-items-center gap-2 text-decoration-none text-dark">
-            <span class="brand-mark rounded-3 text-white fw-bold d-inline-flex align-items-center justify-content-center" aria-hidden="true">S</span>
-            <span class="fw-bold fs-5 tracking-tight">SST</span>
-        </a>
-
-        <!-- Primary Navigation -->
-        <nav aria-label="Primary">
-            <ul class="top-nav-list list-unstyled mb-0">
-                <li><a class="top-nav-link" href="#" th:href="@{/teams}">Team</a></li>
-                <li><a class="top-nav-link" href="#" th:href="@{/}" aria-current="page">Home</a></li>
-                <li><a class="top-nav-link" href="#" th:href="@{/project}">Project</a></li>
-            </ul>
-        </nav>
-
-        <!-- User Profile -->
-        <div class="d-flex align-items-center gap-2">
-            <span class="fw-semibold small">Profil</span>
-            <span class="avatar-circle rounded-circle text-white fw-bold d-inline-flex align-items-center justify-content-center">WL</span>
-        </div>
-    </div>
-</header>
+<div th:replace="~{fragments/navbar :: Navbar}"></div>
 
 <!-- Main Dashboard Content -->
 <main class="container-xxl py-4 py-lg-5 px-4">

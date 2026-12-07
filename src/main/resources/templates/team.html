@@ -10,6 +10,8 @@
     <style>.board-panel > div:last-child { max-height: 18rem; overflow-y: auto; overflow-x: hidden; }</style>
 </head>
 <body>
+<div th:replace="~{fragments/navbar :: Navbar}"></div>
+
 <div class="d-flex flex-column gap-3">
     <article class="task-card p-3" th:each="users : ${users}">
         <header class="d-flex align-items-start justify-content-between gap-2 mb-1">
