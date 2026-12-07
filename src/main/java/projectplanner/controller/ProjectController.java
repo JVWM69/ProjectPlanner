@@ -31,7 +31,7 @@ public class ProjectController {
         return "pick-project";
     }
 
-    @PostMapping("/project")
+    @PostMapping("/project/{projectId}")
     public String pickedTree(@PathVariable int projectId){
         return "redirect:/projects/"+projectId;
     }
