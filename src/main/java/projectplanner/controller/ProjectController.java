@@ -75,6 +75,18 @@ public class ProjectController {
     }
 
 
+    @GetMapping("/dashboard")
+    public String dashBoard(
+            HttpSession session,
+            ModelMap model) {
+        model.addAttribute("projects", projectService.findUsers(session));
+        model.addAttribute("bottlenecks",projectService.findBottleNecks(session));
+        model.addAttribute("backlog", projectService.getUnassignedTasks());
+        model.addAttribute("allProjects", projectService.getProjects(session));
+        return "dashboard";
+    }
+
+
     @GetMapping("/teams")
     public String getTeam(ModelMap model,HttpSession session){
         model.addAttribute("users", projectService.getUsersWithSkills(session));
