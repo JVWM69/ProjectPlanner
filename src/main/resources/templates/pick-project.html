@@ -11,7 +11,9 @@
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: Navbar}"></div>
-
+<div>
+    <button type="button" class="btn btn-primary rounded-pill">Add new project</button>
+</div>
 <div class="d-flex flex-column gap-3">
     <article class="task-card p-3" th:each="project : ${projects}">
         <form class="card" th:action="@{/project/{projectId}(projectId=${project.id()})}" method="post">
