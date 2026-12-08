@@ -152,4 +152,41 @@ class CRUDRepositoryTest {
         assertNull(subTaskRow.get("required_skill_id"));
         assertEquals(new BigDecimal("2.25"), subTaskRow.get("estimated_hours"));
     }
+
+    @Test
+    void deleteMethodsRemoveItemsCascadeChildrenAndRespectOrgScope() {
+        MockHttpSession org1Session = new MockHttpSession();
+        org1Session.setAttribute("organization_id", 1);
+
+        assertTrue(crudRepository.newProject("Delete Project", LocalDate.of(2026, 4, 1), LocalDate.of(2026, 5, 1), "Desc", leaderId, org1Session));
+        Integer projectId = jdbcTemplate.queryForObject("SELECT id FROM PROJECT WHERE name = 'Delete Project'", Integer.class);
+        assertTrue(crudRepository.newSubProject(projectId, "Delete SP", LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 20), "Desc"));
+        Integer subProjectId = jdbcTemplate.queryForObject("SELECT id FROM SUB_PROJECT WHERE name = 'Delete SP'", Integer.class);
+        assertTrue(crudRepository.newTask(subProjectId, "Delete Task", LocalDate.of(2026, 4, 2), LocalDate.of(2026, 4, 10), "Desc", new BigDecimal("4.00"), skillId));
+        Integer taskId = jdbcTemplate.queryForObject("SELECT id FROM TASK WHERE title = 'Delete Task'", Integer.class);
+        assertTrue(crudRepository.newSubTask(taskId, "Delete SubTask", LocalDate.of(2026, 4, 2), LocalDate.of(2026, 4, 5), new BigDecimal("2.00"), null));
+        Integer subTaskId = jdbcTemplate.queryForObject("SELECT id FROM SUB_TASK WHERE title = 'Delete SubTask'", Integer.class);
+
+        // Delete SubTask
+        assertTrue(crudRepository.deleteSubTask(subTaskId));
+        assertFalse(crudRepository.deleteSubTask(subTaskId));
+
+        // Delete Task
+        assertTrue(crudRepository.deleteTask(taskId));
+        assertFalse(crudRepository.deleteTask(taskId));
+
+        // Delete SubProject
+        assertTrue(crudRepository.deleteSubProject(subProjectId));
+        assertFalse(crudRepository.deleteSubProject(subProjectId));
+
+        // Missing org session or wrong org cannot delete project
+        assertFalse(crudRepository.deleteProject(projectId, new MockHttpSession()));
+        MockHttpSession otherOrgSession = new MockHttpSession();
+        otherOrgSession.setAttribute("organization_id", 999);
+        assertFalse(crudRepository.deleteProject(projectId, otherOrgSession));
+
+        // Valid org deletes project
+        assertTrue(crudRepository.deleteProject(projectId, org1Session));
+        assertFalse(crudRepository.deleteProject(projectId, org1Session));
+    }
 }

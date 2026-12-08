@@ -15,45 +15,29 @@
 <main class="container-fluid py-5 px-4 px-lg-5" style="max-width: 1600px;">
     <!-- Level 1: Project Box -->
     <section class="card board-panel rounded-4 p-4 p-lg-5 bg-white">
-        <header class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-4">
-            <div>
-                <h1 class="h4 fw-bold mb-1" th:text="${projects.item.title()}">Project Title</h1>
-                <p class="text-secondary small mb-0"
-                   th:text="|${projects.item.startDate()} - ${projects.item.endDate()}|"></p>
-            </div>
-            <a class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold"
-               th:href="@{/addPlanItem(type='SUB_PROJECT', parentId=${projects.item.id()})}">
-                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add Sub-Project
-            </a>
+        <header class="mb-4">
+            <h1 class="h4 fw-bold mb-1" th:text="${projects.item.title()}">Project Title</h1>
+            <p class="text-secondary small mb-0"
+               th:text="|${projects.item.startDate()} - ${projects.item.endDate()}|"></p>
         </header>
 
         <!-- Level 2: Sub-Project Boxes -->
         <div class="row g-4">
             <div class="col-12 col-xl-6" th:each="subProject : ${projects.children}">
-                <section class="card board-panel rounded-4 p-4 bg-white h-100">
-                    <header class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+                <section class="card board-panel rounded-4 p-4 bg-white h-100 d-flex flex-column">
+                    <header class="mb-3">
                         <h2 class="h5 fw-bold mb-0" th:text="${subProject.item.title()}">Sub-Project</h2>
-                        <a class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold"
-                           th:href="@{/addPlanItem(type='TASK', parentId=${subProject.item.id()})}">
-                            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add Task
-                        </a>
                     </header>
 
                     <!-- Level 3: Task Boxes -->
                     <div class="d-flex flex-column gap-3">
                         <article class="task-card p-3" th:each="taskNode : ${subProject.children}">
-                            <header class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-2">
-                                <div>
-                                    <h3 class="fs-6 fw-semibold mb-1" th:text="${taskNode.item.title()}">Task Title</h3>
-                                    <div class="text-secondary small d-flex gap-3">
-                                        <span th:text="${taskNode.assignedUser?.username() ?: 'Unassigned'}">Unassigned</span>
-                                        <span th:text="|${taskNode.item.estimatedHours()}h|">0h</span>
-                                    </div>
+                            <header class="mb-2">
+                                <h3 class="fs-6 fw-semibold mb-1" th:text="${taskNode.item.title()}">Task Title</h3>
+                                <div class="text-secondary small d-flex gap-3">
+                                    <span th:text="${taskNode.assignedUser?.username() ?: 'Unassigned'}">Unassigned</span>
+                                    <span th:text="|${taskNode.item.estimatedHours()}h|">0h</span>
                                 </div>
-                                <a class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold"
-                                   th:href="@{/addPlanItem(type='SUB_TASK', parentId=${taskNode.item.id()})}">
-                                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add Sub-Task
-                                </a>
                             </header>
 
                             <!-- Level 4: Sub-Task Boxes (leaf nodes, no child button) -->
@@ -66,12 +50,67 @@
                                             <span th:text="|${subTaskNode.item.estimatedHours()}h|">0h</span>
                                         </div>
                                     </header>
+                                    <div class="d-flex align-items-center gap-2 mt-2">
+                                        <form th:action="@{/deletePlanItem}" method="post" class="m-0">
+                                            <input type="hidden" name="type" value="SUB_TASK">
+                                            <input type="hidden" name="id" th:value="${subTaskNode.item.id()}">
+                                            <input type="hidden" name="projectId" th:value="${projects.item.id()}">
+                                            <button type="submit" class="btn btn-sm btn-danger rounded-pill px-3 fw-semibold">
+                                                <i class="bi bi-trash me-1" aria-hidden="true"></i>Delete
+                                            </button>
+                                        </form>
+                                    </div>
                                 </article>
+                            </div>
+
+                            <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                                <a class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold"
+                                   th:href="@{/addPlanItem(type='SUB_TASK', parentId=${taskNode.item.id()})}">
+                                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add Sub-Task
+                                </a>
+                                <form th:action="@{/deletePlanItem}" method="post" class="m-0">
+                                    <input type="hidden" name="type" value="TASK">
+                                    <input type="hidden" name="id" th:value="${taskNode.item.id()}">
+                                    <input type="hidden" name="projectId" th:value="${projects.item.id()}">
+                                    <button type="submit" class="btn btn-sm btn-danger rounded-pill px-3 fw-semibold">
+                                        <i class="bi bi-trash me-1" aria-hidden="true"></i>Delete
+                                    </button>
+                                </form>
                             </div>
                         </article>
                     </div>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 mt-auto pt-3">
+                        <a class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold"
+                           th:href="@{/addPlanItem(type='TASK', parentId=${subProject.item.id()})}">
+                            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add Task
+                        </a>
+                        <form th:action="@{/deletePlanItem}" method="post" class="m-0">
+                            <input type="hidden" name="type" value="SUB_PROJECT">
+                            <input type="hidden" name="id" th:value="${subProject.item.id()}">
+                            <input type="hidden" name="projectId" th:value="${projects.item.id()}">
+                            <button type="submit" class="btn btn-sm btn-danger rounded-pill px-3 fw-semibold">
+                                <i class="bi bi-trash me-1" aria-hidden="true"></i>Delete
+                            </button>
+                        </form>
+                    </div>
                 </section>
             </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-4">
+            <a class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold"
+               th:href="@{/addPlanItem(type='SUB_PROJECT', parentId=${projects.item.id()})}">
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add Sub-Project
+            </a>
+            <form th:action="@{/deletePlanItem}" method="post" class="m-0">
+                <input type="hidden" name="type" value="PROJECT">
+                <input type="hidden" name="id" th:value="${projects.item.id()}">
+                <input type="hidden" name="projectId" th:value="${projects.item.id()}">
+                <button type="submit" class="btn btn-sm btn-danger rounded-pill px-3 fw-semibold">
+                    <i class="bi bi-trash me-1" aria-hidden="true"></i>Delete
+                </button>
+            </form>
         </div>
     </section>
 </main>

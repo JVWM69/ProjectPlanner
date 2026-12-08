@@ -52,4 +52,22 @@ public class CRUDRepository {
         db.update(insert,parentId,requiredSkillId,title,estimatedHours,startDate,endDate);
         return true;
     }
+
+    public boolean deleteProject(int id, HttpSession session) {
+        Object orgId = session.getAttribute("organization_id");
+        if (orgId == null) return false;
+        return db.update("DELETE FROM PROJECT WHERE id = ? AND organization_id = ?", id, orgId) > 0;
+    }
+
+    public boolean deleteSubProject(int id) {
+        return db.update("DELETE FROM SUB_PROJECT WHERE id = ?", id) > 0;
+    }
+
+    public boolean deleteTask(int id) {
+        return db.update("DELETE FROM TASK WHERE id = ?", id) > 0;
+    }
+
+    public boolean deleteSubTask(int id) {
+        return db.update("DELETE FROM SUB_TASK WHERE id = ?", id) > 0;
+    }
 }
