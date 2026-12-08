@@ -40,18 +40,18 @@ class RegisterControllerTest {
     }
 
     @Test
-    void registerMember() {
+    void registerUser() {
         ModelMap model = new ModelMap();
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
-        String view = registerController.registerUser("Member1", "54321", model, session);
+        String view = registerController.registerUser("User1", "54321", model, session);
 
         assertEquals("login", view);
-        assertEquals("Member1", model.get("username"));
+        assertEquals("User1", model.get("username"));
     }
 
     @Test
-    void registerMemberFailureRedirectsToRoot() {
+    void registerUserFailureRedirectsToRoot() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
 
@@ -72,11 +72,11 @@ class RegisterControllerTest {
     }
 
     @Test
-    void getRegisterMember() {
+    void getRegisterUser() {
         MockHttpServletResponse response = new MockHttpServletResponse();
-        String view = registerController.getRegisterMember(response);
+        String view = registerController.getRegisterUser(response);
 
-        assertEquals("registerMember", view);
+        assertEquals("registerUser", view);
         assertEquals("public, max-age=300", response.getHeader("Cache-Control"));
     }
 }

@@ -57,11 +57,11 @@ class UserServiceTest {
     }
 
     @Test
-    void registerMemberLogin() {
+    void registerUserLogin() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
-        assertEquals(1, userService.registerUserLogin("Member1", "54321", session));
-        assertEquals(1, userService.registerUserLogin("Member1", "54321", session));
+        assertEquals(1, userService.registerUserLogin("User1", "54321", session));
+        assertEquals(1, userService.registerUserLogin("User1", "54321", session));
         assertEquals(-1, userService.registerUserLogin("", "54321", session));
     }
 }

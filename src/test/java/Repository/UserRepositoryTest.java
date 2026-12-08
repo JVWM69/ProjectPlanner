@@ -127,7 +127,7 @@ class UserRepositoryTest {
     }
 
     @Test
-    void registerMemberCheckCreatesEmployeeWithGeneratedEmail() {
+    void registerUserCheckCreatesEmployeeWithGeneratedEmail() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
 
@@ -144,7 +144,7 @@ class UserRepositoryTest {
     }
 
     @Test
-    void registerMemberCheckDuplicateUsernameGeneratesUniqueEmailAndBothCanLogin() {
+    void registerUserCheckDuplicateUsernameGeneratesUniqueEmailAndBothCanLogin() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
         assertEquals(1, userRepository.registerUserCheck("Employee1", "pass1", session));
@@ -158,7 +158,7 @@ class UserRepositoryTest {
     }
 
     @Test
-    void registerMemberCheckWithoutOrganizationInSessionReturnsMinusOne() {
+    void registerUserCheckWithoutOrganizationInSessionReturnsMinusOne() {
         MockHttpSession emptySession = new MockHttpSession();
         assertEquals(-1, userRepository.registerUserCheck("Employee1", "54321", emptySession));
     }
