@@ -305,4 +305,27 @@ class ProjectServiceTest {
         assertEquals(1, createdTree.getChildren().get(0).getChildren().size());
         assertEquals(1, createdTree.getChildren().get(0).getChildren().get(0).getChildren().size());
     }
+
+    @Test
+    void deletePlanItemDeletesAllTypesAndRejectsInvalidInputs() {
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("organization_id", 1);
+
+        assertFalse(projectService.deletePlanItem(null, projectId, session));
+        assertFalse(projectService.deletePlanItem("PROJECT", null, session));
+        assertFalse(projectService.deletePlanItem("UNKNOWN", projectId, session));
+
+        Integer subTaskId = jdbcTemplate.queryForObject("SELECT id FROM SUB_TASK WHERE title = 'SubTask A1-1'", Integer.class);
+        assertTrue(projectService.deletePlanItem("SUB_TASK", subTaskId, session));
+        assertEquals(1, projectService.getProjectTree(projectId).getChildren().get(0).getChildren().get(0).getChildren().size());
+
+        assertTrue(projectService.deletePlanItem("TASK", task1Id, session));
+        assertTrue(projectService.getProjectTree(projectId).getChildren().get(0).getChildren().isEmpty());
+
+        assertTrue(projectService.deletePlanItem("SUB_PROJECT", subProject1Id, session));
+        assertEquals(1, projectService.getProjectTree(projectId).getChildren().size());
+
+        assertTrue(projectService.deletePlanItem("PROJECT", projectId, session));
+        assertNull(projectService.getProjectTree(projectId));
+    }
 }

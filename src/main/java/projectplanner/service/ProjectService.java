@@ -170,4 +170,15 @@ public class ProjectService {
         return false;
     }
 
+    public boolean deletePlanItem(String type, Integer id, HttpSession session) {
+        if (type == null || id == null) return false;
+        return switch (type) {
+            case "PROJECT" -> crudRepository.deleteProject(id, session);
+            case "SUB_PROJECT" -> crudRepository.deleteSubProject(id);
+            case "TASK" -> crudRepository.deleteTask(id);
+            case "SUB_TASK" -> crudRepository.deleteSubTask(id);
+            default -> false;
+        };
+    }
+
 }
