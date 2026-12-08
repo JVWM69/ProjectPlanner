@@ -25,14 +25,14 @@
             <section class="card board-panel rounded-4 p-4 h-100 bg-white" aria-labelledby="heading-bottlenecks">
                 <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
                     <h2 id="heading-bottlenecks" class="h5 fw-bold mb-0">Bottlenecks</h2>
-                    <span class="badge rounded-pill badge-soft-neutral fw-semibold px-3 py-2">3 alerts</span>
+                    <span class="badge rounded-pill badge-soft-neutral fw-semibold px-3 py-2"
+                          th:text="|${#lists.size(bottlenecks)} ${#lists.size(bottlenecks) == 1 ? 'alert' : 'alerts'}|">0 alerts</span>
                 </div>
 
                 <div class="d-flex flex-column gap-3">
                     <article class="task-card p-3" th:each="bottle : ${bottlenecks}">
                         <header class="d-flex align-items-start justify-content-between gap-2 mb-1">
                             <h3 class="fs-6 fw-semibold mb-0" th:text="${bottle.title()}">Dashboard Wireframes 1 &amp; 2</h3>
-                            <span class="badge rounded-pill badge-soft-indigo fw-semibold">In Progress</span>
                         </header>
                         <p class="text-secondary small mb-0" th:text="'Est. ' + ${bottle.estimatedHours()} + 'h'">Convert sketches to interactive Figma frames</p>
                     </article>
@@ -46,14 +46,14 @@
             <section class="card board-panel rounded-4 p-4 h-100 bg-white" aria-labelledby="heading-todays-work">
                 <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
                     <h2 id="heading-todays-work" class="h5 fw-bold mb-0">Todays work</h2>
-                    <span class="badge rounded-pill badge-soft-neutral fw-semibold px-3 py-2">Active</span>
+                    <span class="badge rounded-pill badge-soft-neutral fw-semibold px-3 py-2"
+                          th:text="|${#lists.size(projects)} active|">0 active</span>
                 </div>
 
                 <div class="d-flex flex-column gap-3">
                     <article class="task-card p-3" th:each="node : ${projects}">
                         <header class="d-flex align-items-start justify-content-between gap-2 mb-1">
                             <h3 class="fs-6 fw-semibold mb-0" th:text="${node.item.title()}">Dashboard Wireframes 1 &amp; 2</h3>
-                            <span class="badge rounded-pill badge-soft-indigo fw-semibold">In Progress</span>
                         </header>
                         <p class="text-secondary small mb-0" th:text="'Est. ' + ${node.item.estimatedHours()} + 'h'">Convert sketches to interactive Figma frames</p>
                     </article>
@@ -68,14 +68,14 @@
             <section class="card board-panel rounded-4 p-4 h-100 bg-white" aria-labelledby="heading-sprint-backlog">
                 <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
                     <h2 id="heading-sprint-backlog" class="h5 fw-bold mb-0">Sprint backlog</h2>
-                    <span class="badge rounded-pill badge-soft-neutral fw-semibold px-3 py-2">Sprint 2</span>
+                    <span class="badge rounded-pill badge-soft-neutral fw-semibold px-3 py-2"
+                          th:text="|${#lists.size(backlog)} unassigned|">0 unassigned</span>
                 </div>
 
                 <div class="d-flex flex-column gap-3">
                     <article class="task-card p-3" th:each="node : ${backlog}">
                         <header class="d-flex align-items-start justify-content-between gap-2 mb-1">
                             <h3 class="fs-6 fw-semibold mb-0" th:text="${node.item.title()}">Dashboard Wireframes 1 &amp; 2</h3>
-                            <span class="badge rounded-pill badge-soft-indigo fw-semibold">In Progress</span>
                         </header>
                         <p class="text-secondary small mb-0" th:text="'Est. ' + ${node.item.estimatedHours()} + 'h'">Convert sketches to interactive Figma frames</p>
                     </article>
@@ -91,9 +91,6 @@
     <section class="card board-panel rounded-4 p-4 bg-white" aria-labelledby="heading-important-dates">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
             <h2 id="heading-important-dates" class="h5 fw-bold mb-0">Important dates</h2>
-            <a href="#" th:href="@{/projects}" class="btn btn-sm btn-outline-secondary rounded-3 px-3 py-1 fw-semibold text-dark border-secondary-subtle">
-                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>View Dashboard 1 (Timeline)
-            </a>
         </div>
 
         <div class="row g-3">
