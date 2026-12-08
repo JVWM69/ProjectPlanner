@@ -77,7 +77,9 @@ public class ProjectService {
     public Node getProjectTree(int projectId) {
         // we extract the project from id
         Project project = projectRepository.findProjectById(projectId);
-        if (project == null) return null;
+        if (project == null){
+            throw new IllegalArgumentException("No project found with ID: " + projectId);
+        }
         // we then call our methods in repo that finds all the sub plan items
         List<SubProject> subProjects = projectRepository.findSubProjects(projectId);
         List<Task> tasks = projectRepository.findTasks(projectId);
