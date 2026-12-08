@@ -6,41 +6,74 @@
     <title>SST · Tree</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
-    <link href="../static/styles.css" th:href="@{/styles.css}" rel="stylesheet">
-    <style>.board-panel > div:last-child { max-height: 18rem; overflow-y: auto; overflow-x: hidden; }</style>
+    <link href="../static/css/styles.css" th:href="@{/css/styles.css}" rel="stylesheet">
 </head>
 <body>
 
 <div th:replace="~{fragments/navbar :: Navbar}"></div>
-<!-- Level 1: Root Project -->
-<div class="p-3">
-    <h2 th:text="${projects.item.title()}">Project Title</h2>
-    <p class="text-secondary" th:text="|${projects.item.startDate()} - ${projects.item.endDate()}|"></p>
 
-    <!-- Level 2: SubProjects -->
-    <div class="ms-3 mb-4" th:each="subProject : ${projects.children}">
-        <h3 class="h5 fw-bold" th:text="${subProject.item.title()}">SubProject</h3>
+<main class="container-fluid py-5 px-4 px-lg-5" style="max-width: 1600px;">
+    <!-- Level 1: Project Box -->
+    <section class="card board-panel rounded-4 p-4 p-lg-5 bg-white">
+        <header class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-4">
+            <div>
+                <h1 class="h4 fw-bold mb-1" th:text="${projects.item.title()}">Project Title</h1>
+                <p class="text-secondary small mb-0"
+                   th:text="|${projects.item.startDate()} - ${projects.item.endDate()}|"></p>
+            </div>
+            <a class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold"
+               th:href="@{/addPlanItem(type='SUB_PROJECT', parentId=${projects.item.id()})}">
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add Sub-Project
+            </a>
+        </header>
 
-        <!-- Level 3: Tasks -->
-        <div class="d-flex flex-column gap-2 ms-3">
-            <article class="task-card p-3" th:each="taskNode : ${subProject.children}">
-                <header class="d-flex align-items-start justify-content-between gap-2 mb-1">
-                    <span class="fw-semibold" th:text="${taskNode.item.title()}">Task Title</span>
-                    <span th:text="${taskNode.assignedUser?.username() ?: 'Unassigned'}">Unassigned</span>
-                    <span class="text-secondary small" th:text="|${taskNode.item.estimatedHours()}h|">0h</span>
-                </header>
+        <!-- Level 2: Sub-Project Boxes -->
+        <div class="row g-4">
+            <div class="col-12 col-xl-6" th:each="subProject : ${projects.children}">
+                <section class="card board-panel rounded-4 p-4 bg-white h-100">
+                    <header class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+                        <h2 class="h5 fw-bold mb-0" th:text="${subProject.item.title()}">Sub-Project</h2>
+                        <a class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold"
+                           th:href="@{/addPlanItem(type='TASK', parentId=${subProject.item.id()})}">
+                            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add Task
+                        </a>
+                    </header>
 
-                <!-- Level 4: SubTasks -->
-                <ul class="mb-0 mt-2" th:if="${!taskNode.children.isEmpty()}">
-                    <li th:each="subTaskNode : ${taskNode.children}">
-                        <span th:text="${subTaskNode.item.title()}">SubTask</span>
-                        (<span th:text="${subTaskNode.assignedUser?.username() ?: 'Unassigned'}"></span>,
-                        <span th:text="|${subTaskNode.item.estimatedHours()}h|"></span>)
-                    </li>
-                </ul>
-            </article>
+                    <!-- Level 3: Task Boxes -->
+                    <div class="d-flex flex-column gap-3">
+                        <article class="task-card p-3" th:each="taskNode : ${subProject.children}">
+                            <header class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-2">
+                                <div>
+                                    <h3 class="fs-6 fw-semibold mb-1" th:text="${taskNode.item.title()}">Task Title</h3>
+                                    <div class="text-secondary small d-flex gap-3">
+                                        <span th:text="${taskNode.assignedUser?.username() ?: 'Unassigned'}">Unassigned</span>
+                                        <span th:text="|${taskNode.item.estimatedHours()}h|">0h</span>
+                                    </div>
+                                </div>
+                                <a class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold"
+                                   th:href="@{/addPlanItem(type='SUB_TASK', parentId=${taskNode.item.id()})}">
+                                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add Sub-Task
+                                </a>
+                            </header>
+
+                            <!-- Level 4: Sub-Task Boxes (leaf nodes, no child button) -->
+                            <div class="d-flex flex-column gap-2 mt-2 ps-3" th:if="${!taskNode.children.isEmpty()}">
+                                <article class="task-card bg-white p-2 px-3" th:each="subTaskNode : ${taskNode.children}">
+                                    <header class="d-flex align-items-center justify-content-between gap-2">
+                                        <span class="fw-medium small" th:text="${subTaskNode.item.title()}">Sub-Task</span>
+                                        <div class="text-secondary small d-flex gap-3">
+                                            <span th:text="${subTaskNode.assignedUser?.username() ?: 'Unassigned'}">Unassigned</span>
+                                            <span th:text="|${subTaskNode.item.estimatedHours()}h|">0h</span>
+                                        </div>
+                                    </header>
+                                </article>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+            </div>
         </div>
-    </div>
-</div>
+    </section>
+</main>
 </body>
 </html>
