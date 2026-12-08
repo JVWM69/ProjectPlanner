@@ -35,12 +35,12 @@ public class RegisterController {
         }
     }
 
-    @PostMapping("/register/member")
-    public String registerMember(@RequestParam(required = false) String username, @RequestParam(required = false) String password, ModelMap model, HttpSession session){
+    @PostMapping("/register/user")
+    public String registerUser(@RequestParam(required = false) String username, @RequestParam(required = false) String password, ModelMap model, HttpSession session){
         if (session.getAttribute("user_id") == null) {
             return "redirect:/login";
         }
-        if(userService.registerMemberLogin(username,password,session) == 1) {
+        if(userService.registerUserLogin(username,password,session) == 1) {
             System.out.println("user made");
             model.addAttribute("username", username);
             return "login";
@@ -58,13 +58,13 @@ public class RegisterController {
         return "register";
     }
 
-    @GetMapping("/register/member")
-    public String getRegisterMember(HttpServletResponse response, HttpSession session){
+    @GetMapping("/register/user")
+    public String getRegisterUser(HttpServletResponse response, HttpSession session){
         if (session.getAttribute("user_id") == null) {
             return "redirect:/login";
         }
         response.setHeader("Cache-Control", "public, max-age=300");
-        return "registerMember";
+        return "registerUser";
     }
 
 

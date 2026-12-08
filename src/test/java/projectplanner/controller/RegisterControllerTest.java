@@ -45,8 +45,8 @@ class RegisterControllerTest {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
         session.setAttribute("user_id", 1);
-        String view = registerController.registerMember("Member1", "54321", model, session);
         String view = registerController.registerUser("User1", "54321", model, session);
+
 
         assertEquals("login", view);
         assertEquals("User1", model.get("username"));
@@ -79,10 +79,10 @@ class RegisterControllerTest {
         MockHttpServletResponse response = new MockHttpServletResponse();
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("user_id", 1);
-        String view = registerController.getRegisterMember(response, session);
+        String view = registerController.getRegisterUser(response, session);
 
         assertEquals("registerUser", view);
         assertEquals("public, max-age=300", response.getHeader("Cache-Control"));
-        assertEquals("redirect:/login", registerController.getRegisterMember(response, new MockHttpSession()));
+        assertEquals("redirect:/login", registerController.getRegisterUser(response, new MockHttpSession()));
     }
 }
