@@ -2,10 +2,15 @@ package projectplanner.service;
 
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Service;
+import org.springframework.ui.Model;
+import org.springframework.ui.ModelMap;
+import org.springframework.web.bind.annotation.RequestParam;
 import projectplanner.Model.*;
+import projectplanner.Repository.CRUDRepository;
 import projectplanner.Repository.ProjectRepository;
 import projectplanner.dto.UserDTO;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -14,9 +19,11 @@ import java.util.stream.Collectors;
 @Service
 public class ProjectService {
     private final ProjectRepository projectRepository;
+    private final CRUDRepository crudRepository;
 
-    public ProjectService(ProjectRepository projectRepository) {
+    public ProjectService(ProjectRepository projectRepository,CRUDRepository crudRepository) {
         this.projectRepository = projectRepository;
+        this.crudRepository = crudRepository;
     }
 
 
@@ -146,4 +153,23 @@ public class ProjectService {
         // if userId is null we return true so its possible to unassign a person from a task
         return true;
     }
+
+    public List<Skill> getSkills(HttpSession session) {
+        return crudRepository.findSkills(session);
+    }
+
+    public boolean processPlanItem(String type, Integer parentId, String name, LocalDate startdate, LocalDate enddate, String description, Integer PL, java.math.BigDecimal hours, Integer skill, String assignee, HttpSession session){
+        switch(type){
+            case "PROJECT":
+               return PL != null && crudRepository.newProject(name,startdate,enddate,description,PL,session);
+            case "SUB_PROJECT":
+                return crudRepository.newSubProject(parentId,name,startdate,enddate,description);
+            case "TASK":
+                return crudRepository.newTask(parentId,name,startdate,enddate,description,hours,skill);
+            case "SUB_TASK":
+                return crudRepository.newSubTask(parentId,name,startdate,enddate,hours,skill);
+        }
+        return false;
+    }
+
 }

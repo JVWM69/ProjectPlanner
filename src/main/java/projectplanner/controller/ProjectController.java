@@ -24,6 +24,8 @@ public class ProjectController {
         this.timeCalculationService = timeCalculationService;
     }
 
+
+
     @GetMapping("/project")
     public String pickTree(HttpSession session, ModelMap model) {
         List<Project> projects = projectService.getProjects(session);
