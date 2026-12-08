@@ -60,8 +60,17 @@ public class CRUDController {
         return "redirect:/project";
     }
 
-
-
-
-
+    @PostMapping("/deletePlanItem")
+    public String deletePlanItem(
+            @RequestParam String type,
+            @RequestParam Integer id,
+            @RequestParam(required = false) Integer projectId,
+            HttpSession session
+    ) {
+        projectService.deletePlanItem(type, id, session);
+        if ("PROJECT".equals(type) || projectId == null) {
+            return "redirect:/project";
+        }
+        return "redirect:/project/" + projectId;
+    }
 }

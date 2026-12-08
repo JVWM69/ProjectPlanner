@@ -174,4 +174,38 @@ class CRUDControllerTest {
         assertEquals(1, ((List<UserDTO>) model.getAttribute("users")).size());
         assertEquals(1, ((List<Skill>) model.getAttribute("skills")).size());
     }
+
+    @Test
+    void deletePlanItemDeletesItemsAndRedirectsToTreeOrProjectList() {
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("organization_id", 1);
+
+        crudController.AddPlanItem("PROJECT", null, session, new ExtendedModelMap(),
+                "Delete Flow Project", LocalDate.of(2026, 5, 1), LocalDate.of(2026, 7, 1),
+                "Desc", leaderId, null, null, null);
+        Integer projectId = jdbcTemplate.queryForObject("SELECT id FROM PROJECT WHERE name = 'Delete Flow Project'", Integer.class);
+
+        crudController.AddPlanItem("SUB_PROJECT", projectId, session, new ExtendedModelMap(),
+                "Delete Flow SP", LocalDate.of(2026, 5, 1), LocalDate.of(2026, 6, 1),
+                "Desc", null, null, null, null);
+        Integer subProjectId = jdbcTemplate.queryForObject("SELECT id FROM SUB_PROJECT WHERE name = 'Delete Flow SP'", Integer.class);
+
+        crudController.AddPlanItem("TASK", subProjectId, session, new ExtendedModelMap(),
+                "Delete Flow Task", LocalDate.of(2026, 5, 2), LocalDate.of(2026, 5, 10),
+                "Desc", null, new BigDecimal("4.00"), skillId, null);
+        Integer taskId = jdbcTemplate.queryForObject("SELECT id FROM TASK WHERE title = 'Delete Flow Task'", Integer.class);
+
+        crudController.AddPlanItem("SUB_TASK", taskId, session, new ExtendedModelMap(),
+                "Delete Flow SubTask", LocalDate.of(2026, 5, 2), LocalDate.of(2026, 5, 5),
+                null, null, new BigDecimal("2.00"), null, null);
+        Integer subTaskId = jdbcTemplate.queryForObject("SELECT id FROM SUB_TASK WHERE title = 'Delete Flow SubTask'", Integer.class);
+
+        assertEquals("redirect:/project/" + projectId, crudController.deletePlanItem("SUB_TASK", subTaskId, projectId, session));
+        assertEquals("redirect:/project/" + projectId, crudController.deletePlanItem("TASK", taskId, projectId, session));
+        assertEquals("redirect:/project/" + projectId, crudController.deletePlanItem("SUB_PROJECT", subProjectId, projectId, session));
+        assertTrue(projectService.getProjectTree(projectId).getChildren().isEmpty());
+
+        assertEquals("redirect:/project", crudController.deletePlanItem("PROJECT", projectId, projectId, session));
+        assertNull(projectService.getProjectTree(projectId));
+    }
 }

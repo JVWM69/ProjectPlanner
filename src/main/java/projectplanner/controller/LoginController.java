@@ -17,6 +17,10 @@ public class LoginController {
         this.userService = userService;
     }
 
+    @GetMapping("/")
+    public String getHome() {
+        return "frontpage";
+    }
 
     @PostMapping("/login")
     public String login(@RequestParam(required = false) String email, @RequestParam(required = false) String password, HttpSession session, ModelMap model){

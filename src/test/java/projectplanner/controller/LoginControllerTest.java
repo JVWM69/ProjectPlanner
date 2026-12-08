@@ -25,6 +25,11 @@ class LoginControllerTest {
     private RegisterController registerController;
 
     @Test
+    void getHome() {
+        assertEquals("frontpage", loginController.getHome());
+    }
+
+    @Test
     void registerChefThenLoginAndRegisterMemberEndToEnd() {
         // 1. Register new organization + CHEF
         ModelMap registerModel = new ModelMap();
