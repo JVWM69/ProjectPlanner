@@ -30,7 +30,7 @@ class UserRepositoryTest {
     void loginCheck() {
         MockHttpSession registerSession = new MockHttpSession();
         registerSession.setAttribute("organization_id", 1);
-        userRepository.registerMemberCheck("William", "54321", registerSession);
+        userRepository.registerUserCheck("William", "54321", registerSession);
 
         MockHttpSession loginSession = new MockHttpSession();
         int result = userRepository.loginCheck("william@testorganization.com", "54321", loginSession);
@@ -47,7 +47,7 @@ class UserRepositoryTest {
     void loginCheckWrongPasswordReturnsMinusOne() {
         MockHttpSession registerSession = new MockHttpSession();
         registerSession.setAttribute("organization_id", 1);
-        userRepository.registerMemberCheck("William", "54321", registerSession);
+        userRepository.registerUserCheck("William", "54321", registerSession);
 
         MockHttpSession loginSession = new MockHttpSession();
         int result = userRepository.loginCheck("william@testorganization.com", "wrongpassword", loginSession);
@@ -127,11 +127,11 @@ class UserRepositoryTest {
     }
 
     @Test
-    void registerMemberCheckCreatesEmployeeWithGeneratedEmail() {
+    void registerUserCheckCreatesEmployeeWithGeneratedEmail() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
 
-        int result = userRepository.registerMemberCheck("Employee1", "54321", session);
+        int result = userRepository.registerUserCheck("Employee1", "54321", session);
         assertEquals(1, result);
 
         Map<String, Object> userRow = jdbcTemplate.queryForMap(
@@ -144,11 +144,11 @@ class UserRepositoryTest {
     }
 
     @Test
-    void registerMemberCheckDuplicateUsernameGeneratesUniqueEmailAndBothCanLogin() {
+    void registerUserCheckDuplicateUsernameGeneratesUniqueEmailAndBothCanLogin() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
-        assertEquals(1, userRepository.registerMemberCheck("Employee1", "pass1", session));
-        assertEquals(1, userRepository.registerMemberCheck("Employee1", "pass2", session));
+        assertEquals(1, userRepository.registerUserCheck("Employee1", "pass1", session));
+        assertEquals(1, userRepository.registerUserCheck("Employee1", "pass2", session));
 
         MockHttpSession login1 = new MockHttpSession();
         MockHttpSession login2 = new MockHttpSession();
@@ -158,9 +158,9 @@ class UserRepositoryTest {
     }
 
     @Test
-    void registerMemberCheckWithoutOrganizationInSessionReturnsMinusOne() {
+    void registerUserCheckWithoutOrganizationInSessionReturnsMinusOne() {
         MockHttpSession emptySession = new MockHttpSession();
-        assertEquals(-1, userRepository.registerMemberCheck("Employee1", "54321", emptySession));
+        assertEquals(-1, userRepository.registerUserCheck("Employee1", "54321", emptySession));
     }
 
     @Test
@@ -179,11 +179,11 @@ class UserRepositoryTest {
         assertEquals("jensen@testorganization.com", userRepository.generateEmail("Jensen", "Test Organization"));
 
         // 1st Jensen takes jensen@testorganization.com
-        userRepository.registerMemberCheck("Jensen", "54321", session);
+        userRepository.registerUserCheck("Jensen", "54321", session);
         assertEquals("jensen2@testorganization.com", userRepository.generateEmail("Jensen", "Test Organization"));
 
         // 2nd Jensen takes jensen2@testorganization.com -> next should be jensen3@...
-        userRepository.registerMemberCheck("Jensen", "54321", session);
+        userRepository.registerUserCheck("Jensen", "54321", session);
         assertEquals("jensen3@testorganization.com", userRepository.generateEmail("Jensen", "Test Organization"));
     }
 
@@ -193,7 +193,7 @@ class UserRepositoryTest {
         session.setAttribute("organization_id", 1);
 
         // 'jensenberg@testorganization.com' starts with 'jensen', but 'jensen@testorganization.com' is still free
-        userRepository.registerMemberCheck("Jensenberg", "54321", session);
+        userRepository.registerUserCheck("Jensenberg", "54321", session);
         assertEquals("jensen@testorganization.com", userRepository.generateEmail("Jensen", "Test Organization"));
     }
 }

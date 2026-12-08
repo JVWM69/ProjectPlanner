@@ -21,10 +21,10 @@ public class UserService {
         // registers a brand new organization along with its chef user
         return userRepository.registerCheck(username, password, name, cvr_number);
     }
-    public int registerMemberLogin(String username, String password,HttpSession session) {
+    public int registerUserLogin(String username, String password, HttpSession session) {
         System.out.println("service called");
         // registers an employee under the organization currently logged in on the session
-        return userRepository.registerMemberCheck(username, password, session);
+        return userRepository.registerUserCheck(username, password, session);
     }
 
 

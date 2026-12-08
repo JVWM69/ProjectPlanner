@@ -30,7 +30,7 @@ class LoginControllerTest {
     }
 
     @Test
-    void registerChefThenLoginAndRegisterMemberEndToEnd() {
+    void registerChefThenLoginAndRegisterUserEndToEnd() {
         // 1. Register new organization + CHEF
         ModelMap registerModel = new ModelMap();
         assertEquals("login", registerController.register("ChefJensen", "secret", "Acme Corp", null, registerModel));
@@ -44,10 +44,10 @@ class LoginControllerTest {
         assertNotNull(chefSession.getAttribute("organization_id"));
 
         // 3. Register an EMPLOYEE under the CHEF's organization session
-        ModelMap memberModel = new ModelMap();
-        String memberView = registerController.registerMember("EmployeeJensen", "empPass", memberModel, chefSession);
-        assertEquals("login", memberView);
-        assertEquals("EmployeeJensen", memberModel.get("username"));
+        ModelMap userModel = new ModelMap();
+        String userView = registerController.registerUser("EmployeeJensen", "empPass", userModel, chefSession);
+        assertEquals("login", userView);
+        assertEquals("EmployeeJensen", userModel.get("username"));
     }
 
     @Test
