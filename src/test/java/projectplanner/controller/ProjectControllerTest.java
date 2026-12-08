@@ -13,6 +13,7 @@ import projectplanner.Model.Node;
 import projectplanner.Model.Project;
 import projectplanner.Model.Task;
 import projectplanner.ProjectPlannerApplication;
+import projectplanner.dto.UserDTO;
 
 import java.util.List;
 
@@ -99,13 +100,13 @@ class ProjectControllerTest {
 
     @Test
     void getTreeRedirectsWhenProjectDoesNotExist() {
-        assertEquals("redirect:/projects", projectController.getTree(99999, new MockHttpSession(), new ModelMap()));
+        assertEquals("redirect:/project/project", projectController.getTree(99999, new MockHttpSession(), new ModelMap()));
     }
 
     @Test
     void selectProjectRedirectsToGetProjectEndpoint() {
         assertEquals("redirect:/projects/" + projectId, projectController.selectProject(projectId));
-        assertEquals("redirect:/projects/" + projectId, projectController.pickedTree(projectId));
+        assertEquals("redirect:/project/" + projectId, projectController.pickedTree(projectId));
     }
 
     @Test
@@ -210,5 +211,47 @@ class ProjectControllerTest {
 
         assertEquals(1, allProjects.size());
         assertEquals(projectId, allProjects.get(0).id());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void dashBoardPopulatesBoardColumnsUsingExistingSession() {
+        Integer subProjectId = jdbcTemplate.queryForObject("SELECT id FROM SUB_PROJECT WHERE name = 'Phase 1'", Integer.class);
+        Integer chefId = jdbcTemplate.queryForObject("SELECT id FROM `USER` WHERE username = 'Chef'", Integer.class);
+
+        jdbcTemplate.update("""
+                INSERT INTO TASK (sub_project_id, assigned_user_id, title, estimated_hours, actual_hours, start_date, end_date, status)
+                VALUES (?, ?, 'Dashboard Active Task', 4.00, 6.00, '2026-03-01', '2099-12-31', 'IN_PROGRESS'),
+                       (?, NULL, 'Dashboard Backlog Task', 3.00, 0.00, '2026-03-01', '2099-12-31', 'NOT_STARTED')
+                """, subProjectId, chefId, subProjectId);
+
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("organization_id", 1);
+        session.setAttribute("user_id", chefId);
+        ModelMap model = new ModelMap();
+
+        String view = projectController.dashBoard(session, model);
+
+        assertEquals("dashboard", view);
+        assertEquals(1, ((List<Node>) model.get("projects")).size());
+        assertEquals(1, ((List<Task>) model.get("bottlenecks")).size());
+        assertEquals(1, ((List<Node>) model.get("backlog")).size());
+        assertEquals(1, ((List<Project>) model.get("allProjects")).size());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void getTeamPopulatesUsersWithSkillsAndReturnsTeamView() {
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("organization_id", 1);
+        ModelMap model = new ModelMap();
+
+        String view = projectController.getTeam(model, session);
+
+        assertEquals("team", view);
+        List<UserDTO> users = (List<UserDTO>) model.get("users");
+        assertNotNull(users);
+        assertEquals(1, users.size());
+        assertEquals("Chef", users.get(0).username());
     }
 }

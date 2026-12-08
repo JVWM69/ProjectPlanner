@@ -2,14 +2,12 @@ package projectplanner.service;
 
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Service;
-import org.springframework.ui.Model;
-import org.springframework.ui.ModelMap;
-import org.springframework.web.bind.annotation.RequestParam;
 import projectplanner.Model.*;
 import projectplanner.Repository.CRUDRepository;
 import projectplanner.Repository.ProjectRepository;
 import projectplanner.dto.UserDTO;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -158,7 +156,7 @@ public class ProjectService {
         return crudRepository.findSkills(session);
     }
 
-    public boolean processPlanItem(String type, Integer parentId, String name, LocalDate startdate, LocalDate enddate, String description, Integer PL, java.math.BigDecimal hours, Integer skill, String assignee, HttpSession session){
+    public boolean processPlanItem(String type, Integer parentId, String name, LocalDate startdate, LocalDate enddate, String description, Integer PL, BigDecimal hours, Integer skill, String assignee, HttpSession session){
         switch(type){
             case "PROJECT":
                return PL != null && crudRepository.newProject(name,startdate,enddate,description,PL,session);
