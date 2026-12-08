@@ -40,7 +40,7 @@ class LoginControllerTest {
 
         // 3. Register an EMPLOYEE under the CHEF's organization session
         ModelMap memberModel = new ModelMap();
-        String memberView = registerController.registerMember("EmployeeJensen", "empPass", memberModel, chefSession);
+        String memberView = registerController.registerUser("EmployeeJensen", "empPass", memberModel, chefSession);
         assertEquals("login", memberView);
         assertEquals("EmployeeJensen", memberModel.get("username"));
     }

@@ -44,7 +44,7 @@ class RegisterControllerTest {
         ModelMap model = new ModelMap();
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
-        String view = registerController.registerMember("Member1", "54321", model, session);
+        String view = registerController.registerUser("Member1", "54321", model, session);
 
         assertEquals("login", view);
         assertEquals("Member1", model.get("username"));
@@ -56,7 +56,7 @@ class RegisterControllerTest {
         session.setAttribute("organization_id", 1);
 
         ModelMap errorModel = new ModelMap();
-        String view = registerController.registerMember("", "54321", errorModel, session);
+        String view = registerController.registerUser("", "54321", errorModel, session);
 
         assertEquals("redirect:/", view);
         assertEquals("Registration failed", errorModel.get("error"));

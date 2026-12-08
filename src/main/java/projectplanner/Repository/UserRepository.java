@@ -79,7 +79,7 @@ public class UserRepository {
         return 1;
     }
     @Transactional
-    public int registerMemberCheck(String username, String password, HttpSession session) {
+    public int registerUserCheck(String username, String password, HttpSession session) {
         System.out.println("repo member called" + " " + username);
 
         if (!conditionCheck(username, password)) return -1;
