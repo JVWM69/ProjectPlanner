@@ -150,7 +150,7 @@ class BigOPerformanceTest {
                 }
             };
 
-            ProjectService service = new ProjectService(countingRepository);
+            ProjectService service = new ProjectService(countingRepository, null);
             Node root = service.getProjectTree(1);
             assertNotNull(root.getChildren().get(0).getChildren().get(0).getAssignedUser());
 
@@ -225,7 +225,7 @@ class BigOPerformanceTest {
             }
         };
 
-        return new ProjectService(fastInMemoryRepository);
+        return new ProjectService(fastInMemoryRepository, null);
     }
 
     private Map<Integer, UserDTO> buildSyntheticUsers(int userCount) {

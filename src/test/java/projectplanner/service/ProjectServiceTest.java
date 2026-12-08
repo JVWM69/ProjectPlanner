@@ -11,6 +11,7 @@ import projectplanner.Model.*;
 import projectplanner.ProjectPlannerApplication;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -229,5 +230,79 @@ class ProjectServiceTest {
 
         assertFalse(projectService.assignUserToTask(task1Id, outsiderId));
         assertFalse(projectService.assignUserToTask(99999, outsiderId));
+    }
+
+    @Test
+    void getSkillsReturnsOrganizationSkillsAndEmptyWithoutSessionOrg() {
+        jdbcTemplate.update("INSERT INTO SKILL (organization_id, name) VALUES (1, 'Java'), (1, 'SQL')");
+
+        assertTrue(projectService.getSkills(new MockHttpSession()).isEmpty());
+
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("organization_id", 1);
+        List<Skill> skills = projectService.getSkills(session);
+        assertEquals(2, skills.size());
+    }
+
+    @Test
+    void processPlanItemCreatesAllFourLevelsAndRejectsInvalidInputs() {
+        Integer leaderId = jdbcTemplate.queryForObject("SELECT id FROM `USER` WHERE username = 'Leader'", Integer.class);
+        jdbcTemplate.update("INSERT INTO SKILL (organization_id, name) VALUES (1, 'Java')");
+        Integer skillId = jdbcTemplate.queryForObject("SELECT id FROM SKILL WHERE name = 'Java'", Integer.class);
+
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("organization_id", 1);
+
+        // 1. PROJECT: rejects null PL or missing org in session, succeeds with valid inputs
+        assertFalse(projectService.processPlanItem("PROJECT", null, "Bad Project",
+                LocalDate.of(2026, 3, 1), LocalDate.of(2026, 4, 1), "Desc", null, null, null, null, session));
+        assertFalse(projectService.processPlanItem("PROJECT", null, "No Org Project",
+                LocalDate.of(2026, 3, 1), LocalDate.of(2026, 4, 1), "Desc", leaderId, null, null, null, new MockHttpSession()));
+        assertTrue(projectService.processPlanItem("PROJECT", null, "Created Service Project",
+                LocalDate.of(2026, 3, 1), LocalDate.of(2026, 4, 1), "Desc", leaderId, null, null, null, session));
+
+        Integer createdProjectId = jdbcTemplate.queryForObject(
+                "SELECT id FROM PROJECT WHERE name = 'Created Service Project'", Integer.class);
+        assertNotNull(createdProjectId);
+
+        // 2. SUB_PROJECT: rejects null parentId, succeeds under createdProjectId
+        assertFalse(projectService.processPlanItem("SUB_PROJECT", null, "Orphan SubProject",
+                LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 15), "Desc", null, null, null, null, session));
+        assertTrue(projectService.processPlanItem("SUB_PROJECT", createdProjectId, "Created SubProject",
+                LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 15), "Desc", null, null, null, null, session));
+
+        Integer createdSubProjectId = jdbcTemplate.queryForObject(
+                "SELECT id FROM SUB_PROJECT WHERE name = 'Created SubProject'", Integer.class);
+        assertNotNull(createdSubProjectId);
+
+        // 3. TASK: rejects null parentId or null hours, succeeds with BigDecimal hours and skill
+        assertFalse(projectService.processPlanItem("TASK", null, "Orphan Task",
+                LocalDate.of(2026, 3, 2), LocalDate.of(2026, 3, 10), "Desc", null, new BigDecimal("5.25"), skillId, null, session));
+        assertFalse(projectService.processPlanItem("TASK", createdSubProjectId, "No Hours Task",
+                LocalDate.of(2026, 3, 2), LocalDate.of(2026, 3, 10), "Desc", null, null, skillId, null, session));
+        assertTrue(projectService.processPlanItem("TASK", createdSubProjectId, "Created Task",
+                LocalDate.of(2026, 3, 2), LocalDate.of(2026, 3, 10), "Desc", null, new BigDecimal("5.25"), skillId, null, session));
+
+        Integer createdTaskId = jdbcTemplate.queryForObject(
+                "SELECT id FROM TASK WHERE title = 'Created Task'", Integer.class);
+        assertNotNull(createdTaskId);
+
+        // 4. SUB_TASK: rejects null parentId or null hours, succeeds under createdTaskId
+        assertFalse(projectService.processPlanItem("SUB_TASK", null, "Orphan SubTask",
+                LocalDate.of(2026, 3, 2), LocalDate.of(2026, 3, 5), null, null, new BigDecimal("2.75"), null, null, session));
+        assertFalse(projectService.processPlanItem("SUB_TASK", createdTaskId, "No Hours SubTask",
+                LocalDate.of(2026, 3, 2), LocalDate.of(2026, 3, 5), null, null, null, null, null, session));
+        assertTrue(projectService.processPlanItem("SUB_TASK", createdTaskId, "Created SubTask",
+                LocalDate.of(2026, 3, 2), LocalDate.of(2026, 3, 5), null, null, new BigDecimal("2.75"), skillId, null, session));
+
+        // 5. Unknown type returns false
+        assertFalse(projectService.processPlanItem("INVALID_TYPE", createdProjectId, "Unknown",
+                LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 5), "Desc", leaderId, BigDecimal.ONE, null, null, session));
+
+        Node createdTree = projectService.getProjectTree(createdProjectId);
+        assertNotNull(createdTree);
+        assertEquals(1, createdTree.getChildren().size());
+        assertEquals(1, createdTree.getChildren().get(0).getChildren().size());
+        assertEquals(1, createdTree.getChildren().get(0).getChildren().get(0).getChildren().size());
     }
 }
