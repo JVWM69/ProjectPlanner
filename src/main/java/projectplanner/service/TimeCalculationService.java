@@ -53,6 +53,11 @@ public class TimeCalculationService {
         return dailyByUser;
     }
 
+    public long getProjectWeekdays(Node projectRoot) {
+        if (projectRoot == null || !(projectRoot.getItem() instanceof Project project)) return 1;
+        return countWeekdays(project.startDate(), project.endDate());
+    }
+
     private void collectUserHours(Node node, Map<UserDTO, Double> hoursByUser, UserDTO inheritedUser) {
         // if a subtask doesn't have its own user assigned it just inherits the user from its parent task
         UserDTO activeUser = node.getAssignedUser() != null ? node.getAssignedUser() : inheritedUser;

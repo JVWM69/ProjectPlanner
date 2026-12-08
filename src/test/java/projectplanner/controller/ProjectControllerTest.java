@@ -96,6 +96,7 @@ class ProjectControllerTest {
         assertNotNull(model.get("totalHours"));
         assertNotNull(model.get("dailyHours"));
         assertNotNull(model.get("dailyHoursPerUser"));
+        assertNotNull(model.get("projectWeekdays"));
     }
 
     @Test
