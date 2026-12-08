@@ -16,10 +16,22 @@
     <div class="alert alert-danger" th:if="${error}" th:text="${error}" role="alert"></div>
     <!-- Level 1: Project Box -->
     <section class="card board-panel rounded-4 p-4 p-lg-5 bg-white">
-        <header class="mb-4">
-            <h1 class="h4 fw-bold mb-1" th:text="${projects.item.title()}">Project Title</h1>
-            <p class="text-secondary small mb-0"
-               th:text="|${projects.item.startDate()} - ${projects.item.endDate()}|"></p>
+        <header class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+            <div>
+                <h1 class="h4 fw-bold mb-1" th:text="${projects.item.title()}">Project Title</h1>
+                <p class="text-secondary small mb-0"
+                   th:text="|${projects.item.startDate()} - ${projects.item.endDate()}|"></p>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="badge rounded-pill badge-soft-neutral px-3 py-2 fw-semibold"
+                      th:text="|Total: ${totalHours}h|">Total: 0h</span>
+                <span class="badge rounded-pill badge-soft-indigo px-3 py-2 fw-semibold"
+                      th:text="|Avg: ${#numbers.formatDecimal(dailyHours, 1, 2)} h/day|">Avg: 0.00 h/day</span>
+                <span class="badge rounded-pill px-3 py-2 fw-semibold"
+                      th:each="entry : ${dailyHoursPerUser}"
+                      th:classappend="${entry.value > entry.key.dailyCapacityHours()} ? 'text-bg-danger' : 'badge-soft-neutral'"
+                      th:text="|${entry.key.username()}: ${#numbers.formatDecimal(entry.value, 1, 2)} h/day|">user: 0.00 h/day</span>
+            </div>
         </header>
 
         <!-- Level 2: Sub-Project Boxes -->
@@ -35,9 +47,11 @@
                         <article class="task-card p-3" th:each="taskNode : ${subProject.children}">
                             <header class="mb-2">
                                 <h3 class="fs-6 fw-semibold mb-1" th:text="${taskNode.item.title()}">Task Title</h3>
-                                <div class="text-secondary small d-flex gap-3">
+                                <div class="text-secondary small d-flex flex-wrap gap-3">
                                     <span th:text="${taskNode.assignedUser?.username() ?: 'Unassigned'}">Unassigned</span>
-                                    <span th:text="|${taskNode.item.estimatedHours()}h|">0h</span>
+                                    <span th:text="|Total: ${taskNode.item.estimatedHours()}h|">Total: 0h</span>
+                                    <span class="fw-medium text-indigo"
+                                          th:text="|Daily: ${#numbers.formatDecimal(taskNode.item.estimatedHours().doubleValue() / projectWeekdays, 1, 2)} h/day|">Daily: 0.00 h/day</span>
                                 </div>
                             </header>
 
@@ -46,9 +60,11 @@
                                 <article class="task-card bg-white p-2 px-3" th:each="subTaskNode : ${taskNode.children}">
                                     <header class="d-flex align-items-center justify-content-between gap-2">
                                         <span class="fw-medium small" th:text="${subTaskNode.item.title()}">Sub-Task</span>
-                                        <div class="text-secondary small d-flex gap-3">
+                                        <div class="text-secondary small d-flex flex-wrap gap-3">
                                             <span th:text="${subTaskNode.assignedUser?.username() ?: 'Unassigned'}">Unassigned</span>
-                                            <span th:text="|${subTaskNode.item.estimatedHours()}h|">0h</span>
+                                            <span th:text="|Total: ${subTaskNode.item.estimatedHours()}h|">Total: 0h</span>
+                                            <span class="fw-medium text-indigo"
+                                                  th:text="|Daily: ${#numbers.formatDecimal(subTaskNode.item.estimatedHours().doubleValue() / projectWeekdays, 1, 2)} h/day|">Daily: 0.00 h/day</span>
                                         </div>
                                     </header>
                                     <div class="d-flex flex-wrap align-items-center gap-2 mt-2">

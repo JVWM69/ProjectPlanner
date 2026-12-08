@@ -23,7 +23,7 @@ class UserServiceTest {
     void checkLogin() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
-        userService.registerMemberLogin("William", "54321", session);
+        userService.registerUserLogin("William", "54321", session);
 
         MockHttpSession loginSession = new MockHttpSession();
         int result = userService.checkLogin("william@testorganization.com", "54321", loginSession);
@@ -37,7 +37,7 @@ class UserServiceTest {
     void checkLoginWrongPasswordReturnsMinusOne() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
-        userService.registerMemberLogin("William", "54321", session);
+        userService.registerUserLogin("William", "54321", session);
 
         MockHttpSession loginSession = new MockHttpSession();
         int result = userService.checkLogin("william@testorganization.com", "wrongpass", loginSession);
@@ -57,11 +57,11 @@ class UserServiceTest {
     }
 
     @Test
-    void registerMemberLogin() {
+    void registerUserLogin() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
-        assertEquals(1, userService.registerMemberLogin("Member1", "54321", session));
-        assertEquals(1, userService.registerMemberLogin("Member1", "54321", session));
-        assertEquals(-1, userService.registerMemberLogin("", "54321", session));
+        assertEquals(1, userService.registerUserLogin("User1", "54321", session));
+        assertEquals(1, userService.registerUserLogin("User1", "54321", session));
+        assertEquals(-1, userService.registerUserLogin("", "54321", session));
     }
 }

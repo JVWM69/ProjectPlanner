@@ -58,6 +58,7 @@ public class ProjectController {
         model.addAttribute("totalHours", timeCalculationService.calcTotalHours(projectTree));
         model.addAttribute("dailyHours", timeCalculationService.calcDailyHours(projectTree));
         model.addAttribute("dailyHoursPerUser", timeCalculationService.calcDailyHoursPerUser(projectTree));
+        model.addAttribute("projectWeekdays", timeCalculationService.getProjectWeekdays(projectTree));
         return "tree";
     }
 

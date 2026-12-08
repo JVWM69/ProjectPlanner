@@ -82,4 +82,15 @@ class TimeCalculationServiceTest {
 
         assertEquals(6.0, service.calcDailyHours(root), 0.0001);
     }
+
+    @Test
+    void getProjectWeekdaysCountsWeekdaysAndFallsBackToOneOnNullOrWeekend() {
+        assertEquals(1L, service.getProjectWeekdays(null));
+
+        Project twoWeeks = new Project(1, "Sprint", LocalDate.of(2026, 3, 2), LocalDate.of(2026, 3, 15));
+        assertEquals(10L, service.getProjectWeekdays(new Node(twoWeeks)));
+
+        Project weekendOnly = new Project(2, "Weekend", LocalDate.of(2026, 3, 7), LocalDate.of(2026, 3, 8));
+        assertEquals(1L, service.getProjectWeekdays(new Node(weekendOnly)));
+    }
 }

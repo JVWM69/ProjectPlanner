@@ -79,11 +79,11 @@ public class UserRepository {
         return 1;
     }
     @Transactional
-    public int registerMemberCheck(String username, String password, HttpSession session) {
-        System.out.println("repo member called" + " " + username);
+    public int registerUserCheck(String username, String password, HttpSession session) {
+        System.out.println("repo user called" + " " + username);
 
         if (!conditionCheck(username, password)) return -1;
-        // we check that whoever is adding a member is actually logged into an organization
+        // we check that whoever is adding a user is actually logged into an organization
         Object orgIdObj = session.getAttribute("organization_id");
         if (orgIdObj == null) return -1;
         int orgId = (int) orgIdObj;

@@ -40,25 +40,26 @@ class RegisterControllerTest {
     }
 
     @Test
-    void registerMember() {
+    void registerUser() {
         ModelMap model = new ModelMap();
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
         session.setAttribute("user_id", 1);
         String view = registerController.registerMember("Member1", "54321", model, session);
+        String view = registerController.registerUser("User1", "54321", model, session);
 
         assertEquals("login", view);
-        assertEquals("Member1", model.get("username"));
+        assertEquals("User1", model.get("username"));
     }
 
     @Test
-    void registerMemberFailureRedirectsToRoot() {
+    void registerUserFailureRedirectsToRoot() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
         session.setAttribute("user_id", 1);
 
         ModelMap errorModel = new ModelMap();
-        String view = registerController.registerMember("", "54321", errorModel, session);
+        String view = registerController.registerUser("", "54321", errorModel, session);
 
         assertEquals("redirect:/", view);
         assertEquals("Registration failed", errorModel.get("error"));
@@ -74,13 +75,13 @@ class RegisterControllerTest {
     }
 
     @Test
-    void getRegisterMember() {
+    void getRegisterUser() {
         MockHttpServletResponse response = new MockHttpServletResponse();
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("user_id", 1);
         String view = registerController.getRegisterMember(response, session);
 
-        assertEquals("registerMember", view);
+        assertEquals("registerUser", view);
         assertEquals("public, max-age=300", response.getHeader("Cache-Control"));
         assertEquals("redirect:/login", registerController.getRegisterMember(response, new MockHttpSession()));
     }
