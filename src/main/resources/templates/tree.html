@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SST · Tree</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link href="../static/styles.css" th:href="@{/styles.css}" rel="stylesheet">
+    <style>.board-panel > div:last-child { max-height: 18rem; overflow-y: auto; overflow-x: hidden; }</style>
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: Navbar}"></div>
+<!-- Level 1: Root Project -->
+<div class="p-3">
+    <h2 th:text="${projects.item.title()}">Project Title</h2>
+    <p class="text-secondary" th:text="|${projects.item.startDate()} - ${projects.item.endDate()}|"></p>
+
+    <!-- Level 2: SubProjects -->
+    <div class="ms-3 mb-4" th:each="subProject : ${projects.children}">
+        <h3 class="h5 fw-bold" th:text="${subProject.item.title()}">SubProject</h3>
+
+        <!-- Level 3: Tasks -->
+        <div class="d-flex flex-column gap-2 ms-3">
+            <article class="task-card p-3" th:each="taskNode : ${subProject.children}">
+                <header class="d-flex align-items-start justify-content-between gap-2 mb-1">
+                    <span class="fw-semibold" th:text="${taskNode.item.title()}">Task Title</span>
+                    <span th:text="${taskNode.assignedUser?.username() ?: 'Unassigned'}">Unassigned</span>
+                    <span class="text-secondary small" th:text="|${taskNode.item.estimatedHours()}h|">0h</span>
+                </header>
+
+                <!-- Level 4: SubTasks -->
+                <ul class="mb-0 mt-2" th:if="${!taskNode.children.isEmpty()}">
+                    <li th:each="subTaskNode : ${taskNode.children}">
+                        <span th:text="${subTaskNode.item.title()}">SubTask</span>
+                        (<span th:text="${subTaskNode.assignedUser?.username() ?: 'Unassigned'}"></span>,
+                        <span th:text="|${subTaskNode.item.estimatedHours()}h|"></span>)
+                    </li>
+                </ul>
+            </article>
+        </div>
+    </div>
+</div>
+</body>
+</html>

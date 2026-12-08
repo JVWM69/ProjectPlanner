@@ -70,15 +70,14 @@ class ProjectServiceTest {
     }
 
     @Test
-    void getProjectsGroupsOrganizationProjectsById() {
+    void getProjectsReturnsOrganizationProjectsList() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
 
-        Map<Integer, List<Project>> projectsById = projectService.getProjects(session);
-        assertEquals(1, projectsById.size());
-        assertTrue(projectsById.containsKey(projectId));
-        assertEquals(1, projectsById.get(projectId).size());
-        assertEquals(projectId, projectsById.get(projectId).get(0).id());
+        List<Project> projects = projectService.getProjects(session);
+        assertEquals(1, projects.size());
+        assertEquals(projectId, projects.get(0).id());
+        assertEquals("Tree Project", projects.get(0).title());
     }
 
     @Test
@@ -182,5 +181,53 @@ class ProjectServiceTest {
                 .findFirst().orElseThrow()
                 .getChildren().get(0);
         assertNull(unassignedTaskNode.getAssignedUser());
+    }
+
+    @Test
+    void dashboardMethodsReturnAssignedNodesUnassignedBacklogAndBottlenecks() {
+        Integer leaderId = jdbcTemplate.queryForObject("SELECT id FROM `USER` WHERE username = 'Leader'", Integer.class);
+
+        // Initially Task A1 + 2 SubTasks are all unassigned (3 items in backlog)
+        List<Node> initialBacklog = projectService.getUnassignedTasks();
+        assertEquals(3, initialBacklog.size());
+
+        // Assign Task A1 to Leader -> Leader gets 1 node in findUsers, 2 subtasks remain in backlog
+        assertTrue(projectService.assignUserToTask(task1Id, leaderId));
+
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("organization_id", 1);
+        session.setAttribute("user_id", leaderId);
+
+        List<Node> assignedNodes = projectService.findUsers(session);
+        assertEquals(1, assignedNodes.size());
+        assertEquals("Task A1", assignedNodes.get(0).getItem().title());
+
+        assertEquals(2, projectService.getUnassignedTasks().size());
+
+        // Task A1 has end_date 2026-02-20 (< CURRENT_DATE) and status IN_PROGRESS -> appears in bottlenecks
+        List<Task> bottlenecks = projectService.findBottleNecks(session);
+        assertEquals(1, bottlenecks.size());
+        assertEquals("Task A1", bottlenecks.get(0).title());
+    }
+
+    @Test
+    void getUsersWithSkillsHandlesMissingSessionOrgAndRejectsCrossOrgAssignments() {
+        assertTrue(projectService.getUsersWithSkills(new MockHttpSession()).isEmpty());
+
+        MockHttpSession orgSession = new MockHttpSession();
+        orgSession.setAttribute("organization_id", 1);
+        assertEquals(1, projectService.getUsersWithSkills(orgSession).size());
+
+        // Create second organization + user and verify cross-org assignment is blocked
+        jdbcTemplate.update("INSERT INTO ORGANIZATION (name, cvr_number) VALUES ('Other Org', '99999999')");
+        Integer org2Id = jdbcTemplate.queryForObject("SELECT id FROM ORGANIZATION WHERE name = 'Other Org'", Integer.class);
+        jdbcTemplate.update("""
+                INSERT INTO `USER` (organization_id, username, email, password_hash, full_name, role)
+                VALUES (?, 'Outsider', 'outsider@otherorg.com', 'hash', 'Outsider User', 'EMPLOYEE')
+                """, org2Id);
+        Integer outsiderId = jdbcTemplate.queryForObject("SELECT id FROM `USER` WHERE username = 'Outsider'", Integer.class);
+
+        assertFalse(projectService.assignUserToTask(task1Id, outsiderId));
+        assertFalse(projectService.assignUserToTask(99999, outsiderId));
     }
 }

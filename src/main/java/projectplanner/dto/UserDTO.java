@@ -4,6 +4,7 @@ import projectplanner.Model.Skill;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public record UserDTO(
         int id,
@@ -22,4 +23,15 @@ public record UserDTO(
         // we use stream to parallel check all the skills at once, we use anyMatch to return true the moment one is found
         return skills != null && skills.stream().anyMatch(skill -> skill.id() == requiredSkillId);
     }
+
+    public String formattedSkills() {
+        if (skills == null || skills.isEmpty()) {
+            return "No skills listed";
+        }
+        return skills.stream()
+                .map(Skill::name)
+                .collect(Collectors.joining(", "));
+    }
+
+
 }

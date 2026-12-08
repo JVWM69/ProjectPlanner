@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SST · Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link href="../static/styles.css" th:href="@{/styles.css}" rel="stylesheet">
+    <style>.board-panel > div:last-child { max-height: 18rem; overflow-y: auto; overflow-x: hidden; }</style>
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: Navbar}"></div>
+
+<!-- Main Dashboard Content -->
+<main class="container-xxl py-4 py-lg-5 px-4">
+    <h1 class="visually-hidden">SST Project Dashboard</h1>
+
+    <!-- Top 3-Column Board -->
+    <div class="row g-4 mb-4">
+
+        <!-- Column 1: Bottlenecks -->
+        <div class="col-12 col-lg-4">
+            <section class="card board-panel rounded-4 p-4 h-100 bg-white" aria-labelledby="heading-bottlenecks">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                    <h2 id="heading-bottlenecks" class="h5 fw-bold mb-0">Bottlenecks</h2>
+                    <span class="badge rounded-pill badge-soft-neutral fw-semibold px-3 py-2">3 alerts</span>
+                </div>
+
+                <div class="d-flex flex-column gap-3">
+                    <article class="task-card p-3" th:each="bottle : ${bottlenecks}">
+                        <header class="d-flex align-items-start justify-content-between gap-2 mb-1">
+                            <h3 class="fs-6 fw-semibold mb-0" th:text="${bottle.title()}">Dashboard Wireframes 1 &amp; 2</h3>
+                            <span class="badge rounded-pill badge-soft-indigo fw-semibold">In Progress</span>
+                        </header>
+                        <p class="text-secondary small mb-0" th:text="'Est. ' + ${bottle.estimatedHours()} + 'h'">Convert sketches to interactive Figma frames</p>
+                    </article>
+
+                </div>
+            </section>
+        </div>
+
+        <!-- Column 2: Todays work -->
+        <div class="col-12 col-lg-4">
+            <section class="card board-panel rounded-4 p-4 h-100 bg-white" aria-labelledby="heading-todays-work">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                    <h2 id="heading-todays-work" class="h5 fw-bold mb-0">Todays work</h2>
+                    <span class="badge rounded-pill badge-soft-neutral fw-semibold px-3 py-2">Active</span>
+                </div>
+
+                <div class="d-flex flex-column gap-3">
+                    <article class="task-card p-3" th:each="node : ${projects}">
+                        <header class="d-flex align-items-start justify-content-between gap-2 mb-1">
+                            <h3 class="fs-6 fw-semibold mb-0" th:text="${node.item.title()}">Dashboard Wireframes 1 &amp; 2</h3>
+                            <span class="badge rounded-pill badge-soft-indigo fw-semibold">In Progress</span>
+                        </header>
+                        <p class="text-secondary small mb-0" th:text="'Est. ' + ${node.item.estimatedHours()} + 'h'">Convert sketches to interactive Figma frames</p>
+                    </article>
+
+
+                </div>
+            </section>
+        </div>
+
+        <!-- Column 3: Sprint backlog -->
+        <div class="col-12 col-lg-4">
+            <section class="card board-panel rounded-4 p-4 h-100 bg-white" aria-labelledby="heading-sprint-backlog">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                    <h2 id="heading-sprint-backlog" class="h5 fw-bold mb-0">Sprint backlog</h2>
+                    <span class="badge rounded-pill badge-soft-neutral fw-semibold px-3 py-2">Sprint 2</span>
+                </div>
+
+                <div class="d-flex flex-column gap-3">
+                    <article class="task-card p-3" th:each="node : ${backlog}">
+                        <header class="d-flex align-items-start justify-content-between gap-2 mb-1">
+                            <h3 class="fs-6 fw-semibold mb-0" th:text="${node.item.title()}">Dashboard Wireframes 1 &amp; 2</h3>
+                            <span class="badge rounded-pill badge-soft-indigo fw-semibold">In Progress</span>
+                        </header>
+                        <p class="text-secondary small mb-0" th:text="'Est. ' + ${node.item.estimatedHours()} + 'h'">Convert sketches to interactive Figma frames</p>
+                    </article>
+
+
+                </div>
+            </section>
+        </div>
+
+    </div>
+
+    <!-- Bottom Full-Width Panel: Important dates -->
+    <section class="card board-panel rounded-4 p-4 bg-white" aria-labelledby="heading-important-dates">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <h2 id="heading-important-dates" class="h5 fw-bold mb-0">Important dates</h2>
+            <a href="#" th:href="@{/projects}" class="btn btn-sm btn-outline-secondary rounded-3 px-3 py-1 fw-semibold text-dark border-secondary-subtle">
+                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>View Dashboard 1 (Timeline)
+            </a>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-12 col-md-4" th:each="project : ${allProjects}">
+                <article class="task-card p-3">
+                    <header class="d-flex align-items-start justify-content-between gap-2 mb-1">
+                        <h3 class="fs-6 fw-semibold mb-0" th:text="${project.title()}">Dashboard Wireframes 1 &amp; 2</h3>
+                        <span class="badge rounded-pill badge-soft-indigo fw-semibold" th:text="${project.endDate()}">2026-12-11</span>
+                    </header>
+                    <p class="text-secondary small mb-0" th:text="'Start: ' + ${project.startDate()} + ' · End: ' + ${project.endDate()}">Convert sketches to interactive Figma frames</p>
+                </article>
+            </div>
+
+        </div>
+    </section>
+</main>
+
+</body>
+</html>
