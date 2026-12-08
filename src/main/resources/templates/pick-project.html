@@ -32,6 +32,16 @@
                     </header>
                 </button>
             </form>
+            <div class="d-flex align-items-center gap-2 mt-2">
+                <form th:action="@{/deletePlanItem}" method="post" class="m-0">
+                    <input type="hidden" name="type" value="PROJECT">
+                    <input type="hidden" name="id" th:value="${project.id()}">
+                    <input type="hidden" name="projectId" th:value="${project.id()}">
+                    <button type="submit" class="btn btn-sm btn-danger rounded-pill px-3 fw-semibold">
+                        <i class="bi bi-trash me-1" aria-hidden="true"></i>Delete
+                    </button>
+                </form>
+            </div>
         </article>
     </div>
 </main>

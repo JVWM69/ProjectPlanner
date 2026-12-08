@@ -127,9 +127,9 @@ class ProjectControllerTest {
         Integer subTaskId = jdbcTemplate.queryForObject("SELECT id FROM SUB_TASK WHERE title = 'Controller SubTask'", Integer.class);
 
         RedirectAttributesModelMap redirectAttrs = new RedirectAttributesModelMap();
-        assertEquals("redirect:/projects/" + projectId,
+        assertEquals("redirect:/project/" + projectId,
                 projectController.assignUserToTask(projectId, taskId, chefId, redirectAttrs));
-        assertEquals("redirect:/projects/" + projectId,
+        assertEquals("redirect:/project/" + projectId,
                 projectController.assignUserToSubTask(projectId, subTaskId, chefId, redirectAttrs));
         assertTrue(redirectAttrs.getFlashAttributes().isEmpty());
 
@@ -159,14 +159,32 @@ class ProjectControllerTest {
     @Test
     void assignEndpointsAddFlashErrorWhenTaskOrSubTaskIsMissing() {
         RedirectAttributesModelMap taskRedirectAttrs = new RedirectAttributesModelMap();
-        assertEquals("redirect:/projects/" + projectId,
+        assertEquals("redirect:/project/" + projectId,
                 projectController.assignUserToTask(projectId, 99999, 1, taskRedirectAttrs));
         assertEquals("Could not assign user to task", taskRedirectAttrs.getFlashAttributes().get("error"));
 
         RedirectAttributesModelMap subTaskRedirectAttrs = new RedirectAttributesModelMap();
-        assertEquals("redirect:/projects/" + projectId,
+        assertEquals("redirect:/project/" + projectId,
                 projectController.assignUserToSubTask(projectId, 99999, 1, subTaskRedirectAttrs));
         assertEquals("Could not assign user to subtask", subTaskRedirectAttrs.getFlashAttributes().get("error"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void getUserToAssignPopulatesModelAndReturnsAssignUserView() {
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("organization_id", 1);
+        ModelMap model = new ModelMap();
+
+        String view = projectController.getUserToAssign(projectId, "TASK", 42, session, model);
+
+        assertEquals("assignUser", view);
+        assertEquals(projectId, model.get("projectId"));
+        assertEquals("TASK", model.get("type"));
+        assertEquals(42, model.get("itemId"));
+        List<UserDTO> users = (List<UserDTO>) model.get("users");
+        assertNotNull(users);
+        assertEquals(1, users.size());
     }
 
     @Test

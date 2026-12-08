@@ -13,6 +13,7 @@
 <div th:replace="~{fragments/navbar :: Navbar}"></div>
 
 <main class="container-fluid py-5 px-4 px-lg-5" style="max-width: 1600px;">
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}" role="alert"></div>
     <!-- Level 1: Project Box -->
     <section class="card board-panel rounded-4 p-4 p-lg-5 bg-white">
         <header class="mb-4">
@@ -50,7 +51,11 @@
                                             <span th:text="|${subTaskNode.item.estimatedHours()}h|">0h</span>
                                         </div>
                                     </header>
-                                    <div class="d-flex align-items-center gap-2 mt-2">
+                                    <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                                        <a class="btn btn-sm btn-success rounded-pill px-3 fw-semibold"
+                                           th:href="@{/projects/assign(projectId=${projects.item.id()}, type='SUB_TASK', itemId=${subTaskNode.item.id()})}">
+                                            <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Assign User
+                                        </a>
                                         <form th:action="@{/deletePlanItem}" method="post" class="m-0">
                                             <input type="hidden" name="type" value="SUB_TASK">
                                             <input type="hidden" name="id" th:value="${subTaskNode.item.id()}">
@@ -67,6 +72,10 @@
                                 <a class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold"
                                    th:href="@{/addPlanItem(type='SUB_TASK', parentId=${taskNode.item.id()})}">
                                     <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add Sub-Task
+                                </a>
+                                <a class="btn btn-sm btn-success rounded-pill px-3 fw-semibold"
+                                   th:href="@{/projects/assign(projectId=${projects.item.id()}, type='TASK', itemId=${taskNode.item.id()})}">
+                                    <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Assign User
                                 </a>
                                 <form th:action="@{/deletePlanItem}" method="post" class="m-0">
                                     <input type="hidden" name="type" value="TASK">
@@ -103,14 +112,6 @@
                th:href="@{/addPlanItem(type='SUB_PROJECT', parentId=${projects.item.id()})}">
                 <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add Sub-Project
             </a>
-            <form th:action="@{/deletePlanItem}" method="post" class="m-0">
-                <input type="hidden" name="type" value="PROJECT">
-                <input type="hidden" name="id" th:value="${projects.item.id()}">
-                <input type="hidden" name="projectId" th:value="${projects.item.id()}">
-                <button type="submit" class="btn btn-sm btn-danger rounded-pill px-3 fw-semibold">
-                    <i class="bi bi-trash me-1" aria-hidden="true"></i>Delete
-                </button>
-            </form>
         </div>
     </section>
 </main>
