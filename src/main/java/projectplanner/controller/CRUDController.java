@@ -29,6 +29,9 @@ public class CRUDController {
             HttpSession session,
             Model model
     ) {
+        if (session.getAttribute("user_id") == null) {
+            return "redirect:/login";
+        }
         model.addAttribute("type", type);
         model.addAttribute("parentId", parentId);
         model.addAttribute("users", projectService.getUsersWithSkills(session));
@@ -49,6 +52,9 @@ public class CRUDController {
                               @RequestParam(required = false) Integer requiredSkillId,
                               @RequestParam(required = false) String assignee
                               ){
+        if (session.getAttribute("user_id") == null) {
+            return "redirect:/login";
+        }
 
         if(!projectService.processPlanItem(type, parentId, title, startDate, endDate, description, projectLeaderId, estimatedHours, requiredSkillId, assignee, session)){
             model.addAttribute("type", type);
@@ -67,6 +73,9 @@ public class CRUDController {
             @RequestParam(required = false) Integer projectId,
             HttpSession session
     ) {
+        if (session.getAttribute("user_id") == null) {
+            return "redirect:/login";
+        }
         projectService.deletePlanItem(type, id, session);
         if ("PROJECT".equals(type) || projectId == null) {
             return "redirect:/project";

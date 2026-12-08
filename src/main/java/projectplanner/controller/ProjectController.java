@@ -28,18 +28,27 @@ public class ProjectController {
 
     @GetMapping("/project")
     public String pickTree(HttpSession session, ModelMap model) {
+        if (session.getAttribute("user_id") == null) {
+            return "redirect:/login";
+        }
         List<Project> projects = projectService.getProjects(session);
         model.addAttribute("projects", projects);
         return "pick-project";
     }
 
     @PostMapping("/project/{projectId}")
-    public String pickedTree(@PathVariable int projectId){
+    public String pickedTree(@PathVariable int projectId, HttpSession session){
+        if (session.getAttribute("user_id") == null) {
+            return "redirect:/login";
+        }
         return "redirect:/project/"+projectId;
     }
 
     @GetMapping("/project/{projectId}")
     public String getTree(@PathVariable int projectId, HttpSession session, ModelMap model) {
+        if (session.getAttribute("user_id") == null) {
+            return "redirect:/login";
+        }
         Node projectTree = projectService.getProjectTree(projectId);
         if (projectTree == null) {
             return "redirect:/project/project";
@@ -53,7 +62,10 @@ public class ProjectController {
     }
 
     @PostMapping("/project/project")
-    public String selectProject(@RequestParam int projectId) {
+    public String selectProject(@RequestParam int projectId, HttpSession session) {
+        if (session.getAttribute("user_id") == null) {
+            return "redirect:/login";
+        }
         return "redirect:/projects/" + projectId;
     }
 
@@ -81,6 +93,9 @@ public class ProjectController {
     public String dashBoard(
             HttpSession session,
             ModelMap model) {
+        if (session.getAttribute("user_id") == null) {
+            return "redirect:/login";
+        }
         model.addAttribute("projects", projectService.findUsers(session));
         model.addAttribute("bottlenecks",projectService.findBottleNecks(session));
         model.addAttribute("backlog", projectService.getUnassignedTasks());
@@ -91,6 +106,9 @@ public class ProjectController {
 
     @GetMapping("/teams")
     public String getTeam(ModelMap model,HttpSession session){
+        if (session.getAttribute("user_id") == null) {
+            return "redirect:/login";
+        }
         model.addAttribute("users", projectService.getUsersWithSkills(session));
 
         return "team";
@@ -106,6 +124,9 @@ public class ProjectController {
             HttpSession session,
             ModelMap model
     ) {
+        if (session.getAttribute("user_id") == null) {
+            return "redirect:/login";
+        }
         model.addAttribute("projectId", projectId);
         model.addAttribute("type", type);
         model.addAttribute("itemId", itemId);
@@ -118,8 +139,12 @@ public class ProjectController {
             @RequestParam int projectId,
             @RequestParam int taskId,
             @RequestParam(required = false) Integer userId,
+            HttpSession session,
             RedirectAttributes redirectAttributes
     ) {
+        if (session.getAttribute("user_id") == null) {
+            return "redirect:/login";
+        }
         if (!projectService.assignUserToTask(taskId, userId)) {
             redirectAttributes.addFlashAttribute("error", "Could not assign user to task");
         }
@@ -131,8 +156,12 @@ public class ProjectController {
             @RequestParam int projectId,
             @RequestParam int subTaskId,
             @RequestParam(required = false) Integer userId,
+            HttpSession session,
             RedirectAttributes redirectAttributes
     ) {
+        if (session.getAttribute("user_id") == null) {
+            return "redirect:/login";
+        }
         if (!projectService.assignUserToSubTask(subTaskId, userId)) {
             redirectAttributes.addFlashAttribute("error", "Could not assign user to subtask");
         }

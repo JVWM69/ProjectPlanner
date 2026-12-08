@@ -59,6 +59,7 @@ class ProjectControllerTest {
     void pickTreePopulatesModelWithProjectsListAndReturnsPickProjectView() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
+        session.setAttribute("user_id", 1);
         ModelMap model = new ModelMap();
 
         String view = projectController.pickTree(session, model);
@@ -78,6 +79,7 @@ class ProjectControllerTest {
     void getTreePopulatesModelWithProjectTreeNodeAndReturnsTreeView() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
+        session.setAttribute("user_id", 1);
         ModelMap model = new ModelMap();
 
         String view = projectController.getTree(projectId, session, model);
@@ -100,13 +102,17 @@ class ProjectControllerTest {
 
     @Test
     void getTreeRedirectsWhenProjectDoesNotExist() {
-        assertEquals("redirect:/project/project", projectController.getTree(99999, new MockHttpSession(), new ModelMap()));
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("user_id", 1);
+        assertEquals("redirect:/project/project", projectController.getTree(99999, session, new ModelMap()));
     }
 
     @Test
     void selectProjectRedirectsToGetProjectEndpoint() {
-        assertEquals("redirect:/projects/" + projectId, projectController.selectProject(projectId));
-        assertEquals("redirect:/project/" + projectId, projectController.pickedTree(projectId));
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("user_id", 1);
+        assertEquals("redirect:/projects/" + projectId, projectController.selectProject(projectId, session));
+        assertEquals("redirect:/project/" + projectId, projectController.pickedTree(projectId, session));
     }
 
     @Test
@@ -126,11 +132,15 @@ class ProjectControllerTest {
                 """, taskId);
         Integer subTaskId = jdbcTemplate.queryForObject("SELECT id FROM SUB_TASK WHERE title = 'Controller SubTask'", Integer.class);
 
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("organization_id", 1);
+        session.setAttribute("user_id", chefId);
+
         RedirectAttributesModelMap redirectAttrs = new RedirectAttributesModelMap();
         assertEquals("redirect:/project/" + projectId,
-                projectController.assignUserToTask(projectId, taskId, chefId, redirectAttrs));
+                projectController.assignUserToTask(projectId, taskId, chefId, session, redirectAttrs));
         assertEquals("redirect:/project/" + projectId,
-                projectController.assignUserToSubTask(projectId, subTaskId, chefId, redirectAttrs));
+                projectController.assignUserToSubTask(projectId, subTaskId, chefId, session, redirectAttrs));
         assertTrue(redirectAttrs.getFlashAttributes().isEmpty());
 
         // Simulate another user uploading a brand-new task concurrently before the GET redirect loads
@@ -139,8 +149,6 @@ class ProjectControllerTest {
                 VALUES (?, 'Concurrent Teammate Task', 'Uploaded by teammate', 6.00, '2026-03-03', '2026-03-10', 'NOT_STARTED')
                 """, subProjectId);
 
-        MockHttpSession session = new MockHttpSession();
-        session.setAttribute("organization_id", 1);
         ModelMap model = new ModelMap();
         assertEquals("tree", projectController.getTree(projectId, session, model));
 
@@ -158,14 +166,17 @@ class ProjectControllerTest {
 
     @Test
     void assignEndpointsAddFlashErrorWhenTaskOrSubTaskIsMissing() {
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("user_id", 1);
+
         RedirectAttributesModelMap taskRedirectAttrs = new RedirectAttributesModelMap();
         assertEquals("redirect:/project/" + projectId,
-                projectController.assignUserToTask(projectId, 99999, 1, taskRedirectAttrs));
+                projectController.assignUserToTask(projectId, 99999, 1, session, taskRedirectAttrs));
         assertEquals("Could not assign user to task", taskRedirectAttrs.getFlashAttributes().get("error"));
 
         RedirectAttributesModelMap subTaskRedirectAttrs = new RedirectAttributesModelMap();
         assertEquals("redirect:/project/" + projectId,
-                projectController.assignUserToSubTask(projectId, 99999, 1, subTaskRedirectAttrs));
+                projectController.assignUserToSubTask(projectId, 99999, 1, session, subTaskRedirectAttrs));
         assertEquals("Could not assign user to subtask", subTaskRedirectAttrs.getFlashAttributes().get("error"));
     }
 
@@ -174,6 +185,7 @@ class ProjectControllerTest {
     void getUserToAssignPopulatesModelAndReturnsAssignUserView() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
+        session.setAttribute("user_id", 1);
         ModelMap model = new ModelMap();
 
         String view = projectController.getUserToAssign(projectId, "TASK", 42, session, model);
@@ -185,6 +197,20 @@ class ProjectControllerTest {
         List<UserDTO> users = (List<UserDTO>) model.get("users");
         assertNotNull(users);
         assertEquals(1, users.size());
+    }
+
+    @Test
+    void protectedEndpointsRedirectToLoginWhenUserNotInSession() {
+        MockHttpSession emptySession = new MockHttpSession();
+        assertEquals("redirect:/login", projectController.pickTree(emptySession, new ModelMap()));
+        assertEquals("redirect:/login", projectController.pickedTree(projectId, emptySession));
+        assertEquals("redirect:/login", projectController.getTree(projectId, emptySession, new ModelMap()));
+        assertEquals("redirect:/login", projectController.selectProject(projectId, emptySession));
+        assertEquals("redirect:/login", projectController.dashBoard(emptySession, new ModelMap()));
+        assertEquals("redirect:/login", projectController.getTeam(new ModelMap(), emptySession));
+        assertEquals("redirect:/login", projectController.getUserToAssign(projectId, "TASK", 1, emptySession, new ModelMap()));
+        assertEquals("redirect:/login", projectController.assignUserToTask(projectId, 1, 1, emptySession, new RedirectAttributesModelMap()));
+        assertEquals("redirect:/login", projectController.assignUserToSubTask(projectId, 1, 1, emptySession, new RedirectAttributesModelMap()));
     }
 
     @Test
@@ -262,6 +288,7 @@ class ProjectControllerTest {
     void getTeamPopulatesUsersWithSkillsAndReturnsTeamView() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
+        session.setAttribute("user_id", 1);
         ModelMap model = new ModelMap();
 
         String view = projectController.getTeam(model, session);
