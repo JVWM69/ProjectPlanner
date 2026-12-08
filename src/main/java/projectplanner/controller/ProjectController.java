@@ -98,6 +98,21 @@ public class ProjectController {
 
 
 
+    @GetMapping("/projects/assign")
+    public String getUserToAssign(
+            @RequestParam int projectId,
+            @RequestParam String type,
+            @RequestParam int itemId,
+            HttpSession session,
+            ModelMap model
+    ) {
+        model.addAttribute("projectId", projectId);
+        model.addAttribute("type", type);
+        model.addAttribute("itemId", itemId);
+        model.addAttribute("users", projectService.getUsersWithSkills(session));
+        return "assignUser";
+    }
+
     @PostMapping("/projects/task/assign")
     public String assignUserToTask(
             @RequestParam int projectId,
@@ -108,7 +123,7 @@ public class ProjectController {
         if (!projectService.assignUserToTask(taskId, userId)) {
             redirectAttributes.addFlashAttribute("error", "Could not assign user to task");
         }
-        return "redirect:/projects/" + projectId;
+        return "redirect:/project/" + projectId;
     }
 
     @PostMapping("/projects/subtask/assign")
@@ -121,6 +136,6 @@ public class ProjectController {
         if (!projectService.assignUserToSubTask(subTaskId, userId)) {
             redirectAttributes.addFlashAttribute("error", "Could not assign user to subtask");
         }
-        return "redirect:/projects/" + projectId;
+        return "redirect:/project/" + projectId;
     }
 }
