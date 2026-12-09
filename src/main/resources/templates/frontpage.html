@@ -1,0 +1,203 @@
+<!-- Angiver, at dokumentet bruger HTML5 -->
+<!DOCTYPE html>
+<!-- Sidens grundelement med engelsk sprog og Thymeleaf-understøttelse -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!-- Sidens metadata, titel og stylesheets -->
+<head>
+    <!-- Tegnsæt og visning tilpasset skærmstørrelsen -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Teksten, der vises i browserfanen -->
+    <title>Home - Super Project Planner</title>
+    <!-- Opretter forbindelse til Google Fonts for hurtigere indlæsning -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Henter skrifttypen Inter -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <!-- Indlæser sidens lokale CSS -->
+    <link rel="stylesheet" th:href="@{/css/frontpage.css}">
+</head>
+<body>
+
+<!-- Skip-link til tastaturbrugere (vises kun ved fokus) -->
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- Sidens navigation, login og logout -->
+<header class="navbar">
+    <!-- Logo-link, der fører tilbage til forsiden -->
+    <a class="brand" th:href="@{/}" aria-label="SPP - home">
+        <span class="brand-icon" aria-hidden="true">S</span>
+        <span class="brand-name">SPP</span>
+    </a>
+
+    <!-- Links til sidens sektioner -->
+    <nav aria-label="Main menu">
+        <ul class="nav-links">
+            <li><a th:href="@{/}" class="active" aria-current="page">Home</a></li>
+            <li><a href="#features">About</a></li>
+            <li th:if="${role == 'PROJECT_MANAGER'}"><a th:href="@{/projects/new}">Create organization</a></li>
+            <li><a href="#sneak-peek">Sneak peek</a></li>
+            <li><a href="#help">Help</a></li>
+        </ul>
+    </nav>
+
+    <!-- Logget ind: navn og Log out -->
+    <div class="user-area" th:if="${username != null}">
+        <span class="user-name" th:text="${username}">Name</span>
+        <form method="post" th:action="@{/logout}">
+            <button type="submit" class="pill pill-dark">Log out</button>
+        </form>
+    </div>
+
+    <!-- Ikke logget ind: Register og Log in -->
+    <div class="auth-links" th:if="${username == null}">
+        <a class="pill pill-outline" th:href="@{/register}">Register</a>
+        <a class="pill pill-dark" th:href="@{/login}">Log in</a>
+    </div>
+</header>
+
+<!-- Sidens primære indhold -->
+<main id="main">
+
+    <!-- Introduktion med banner, handlingsknapper og kort beskrivelse -->
+    <section class="hero" aria-labelledby="hero-title">
+        <h1 id="hero-title" class="visually-hidden">Super Project Planner - Project planning running smoothly</h1>
+        <img class="hero-banner" th:src="@{/images/hero-banner.png}" src="/images/hero-banner.png" alt="">
+
+        <div class="hero-content">
+            <div class="hero-ctas">
+                <a class="pill pill-ghost" href="#features">See features</a>
+                <a class="pill pill-ghost" th:href="@{/register}" th:if="${username == null}">Register</a>
+                <a class="pill pill-light" th:href="@{/login}" th:if="${username == null}">Log in →</a>
+                <a class="pill pill-light" th:href="@{/dashboard}" th:if="${role == 'PROJECT_MANAGER' or role == 'CEO'}">Open dashboard →</a>
+                <a class="pill pill-light" th:href="@{/tasks}" th:if="${role == 'EMPLOYEE'}">View my tasks →</a>
+            </div>
+            <p class="hero-text">
+                Everything you need to create organizations, onboard members, and streamline daily workflows in one unified workspace.
+            </p>
+        </div>
+    </section>
+
+    <!-- Oversigt over produktets funktioner (kun 3, så de ikke gentager kortene nedenfor) -->
+    <section class="features" id="features" aria-labelledby="features-title">
+        <div class="section-header">
+            <p class="eyebrow">Features</p>
+            <h2 id="features-title">Everything you need to run smoothly</h2>
+            <p class="section-sub">Designed to scale with your organization from day one</p>
+        </div>
+
+        <div class="features-grid">
+            <article class="feature">
+                <div class="feature-icon" style="background: #eef2ff" aria-hidden="true">⚡</div>
+                <h3>Instant Setup</h3>
+                <p>Launch a new organization workspace in under two minutes with zero friction.</p>
+            </article>
+            <article class="feature">
+                <div class="feature-icon" style="background: #ecfdf5" aria-hidden="true">🔒</div>
+                <h3>Secure Login</h3>
+                <p>Authentication and role-based access control built in.</p>
+            </article>
+            <article class="feature">
+                <div class="feature-icon" style="background: #fef3c7" aria-hidden="true">👥</div>
+                <h3>Team Spaces</h3>
+                <p>Organize departments, projects, and members with clean shared visibility.</p>
+            </article>
+        </div>
+    </section>
+
+    <!-- Forhåndsvisning af arbejdsområder og funktioner -->
+    <section class="cards-section" id="sneak-peek" aria-labelledby="cards-title">
+        <h2 id="cards-title" class="visually-hidden">Sneak peek</h2>
+
+        <div class="cards-row">
+            <article class="title-card">
+                <div class="card-visual card-visual-indigo" aria-hidden="true">
+                    <div class="mini-ui">
+                        <span class="bar bar-accent" style="background: rgba(129, 140, 248, 0.9)"></span>
+                        <span class="bar bar-long"></span>
+                        <span class="bar bar-short"></span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="card-eyebrow">Workspace</p>
+                    <h3>Unified Team Hub</h3>
+                    <p class="card-text">Bring every department, document, and milestone together into a single clean dashboard.</p>
+                    <a class="card-link" th:href="@{/register}" th:if="${username == null}">Get started →</a>
+                    <a class="card-link" th:href="@{/dashboard}" th:if="${role == 'PROJECT_MANAGER' or role == 'CEO'}">Open dashboard →</a>
+                </div>
+            </article>
+
+            <article class="title-card">
+                <div class="card-visual card-visual-slate" aria-hidden="true">
+                    <div class="mini-ui">
+                        <span class="bar bar-accent" style="background: rgba(56, 189, 248, 0.9)"></span>
+                        <span class="bar bar-long"></span>
+                        <span class="bar bar-short"></span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="card-eyebrow">Organizations</p>
+                    <h3>Multi-Org Management</h3>
+                    <p class="card-text">Spin up dedicated organizations with isolated permissions, branding, and member directories.</p>
+                    <a class="card-link" th:href="@{/register}" th:if="${username == null}">Get started →</a>
+                    <a class="card-link" th:href="@{/projects/new}" th:if="${role == 'PROJECT_MANAGER'}">Create organization →</a>
+                </div>
+            </article>
+
+            <article class="title-card">
+                <div class="card-visual card-visual-purple" aria-hidden="true">
+                    <div class="mini-ui">
+                        <span class="bar bar-accent" style="background: rgba(192, 132, 252, 0.9)"></span>
+                        <span class="bar bar-long"></span>
+                        <span class="bar bar-short"></span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="card-eyebrow">Sneak peek</p>
+                    <h3>Interactive Prototypes</h3>
+                    <p class="card-text">Preview upcoming modules and test login flows directly before rolling them out to users.</p>
+                    <a class="card-link" th:href="@{/login}" th:if="${username == null}">Try the login →</a>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- Hjælp / ofte stillede spørgsmål -->
+    <section class="help" id="help" aria-labelledby="help-title">
+        <div class="section-header">
+            <p class="eyebrow">Help</p>
+            <h2 id="help-title">Frequently asked questions</h2>
+        </div>
+
+        <div class="faq">
+            <details>
+                <summary>How do I create an account?</summary>
+                <p>Click Register, choose a username and a password, and you can log in straight away.</p>
+            </details>
+            <details>
+                <summary>I forgot my password. What do I do?</summary>
+                <p>Ask your project manager to reset it for you.</p>
+            </details>
+            <details>
+                <summary>Why can't I see everything?</summary>
+                <p>You only see what you have access to. Ask your project manager if you are missing something.</p>
+            </details>
+            <details>
+                <summary>Who do I contact if something is not working?</summary>
+                <p>Write to <a href="mailto:support@example.com">support@example.com</a>.</p>
+            </details>
+        </div>
+    </section>
+</main>
+
+<!-- Footer med hjælp og kontakt -->
+<footer class="site-footer">
+    <p>© 2026 Super Project Planner</p>
+    <ul class="footer-links">
+        <li><a href="#help">Help</a></li>
+        <li><a href="mailto:support@example.com">Contact</a></li>
+    </ul>
+</footer>
+
+</body>
+</html>

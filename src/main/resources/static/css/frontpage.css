@@ -1,0 +1,519 @@
+/* Farver og andre værdier, der genbruges på siden */
+
+:root {
+    --ink: #0f172a;
+    --indigo: #4f46e5;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --surface: #f8fafc;
+    --white: #ffffff;
+}
+
+/* Gør størrelsesberegning ens for alle elementer */
+* { box-sizing: border-box; }
+
+/* Grundlæggende afstande, farver og skrifttype */
+body {
+    margin: 0;
+    background: var(--white);
+    color: var(--ink);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Standardudseende for links og tydeligt tastaturfokus */
+a { color: inherit; text-decoration: none; }
+
+a:focus-visible {
+    outline: 3px solid var(--indigo);
+    outline-offset: 2px;
+}
+
+/* Skjuler overskrifter visuelt uden at skjule dem for skærmlæsere */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Link, der lader tastaturbrugere springe direkte til hovedindholdet */
+.skip-link {
+    position: absolute;
+    left: 16px;
+    top: -60px;
+    z-index: 100;
+    padding: 10px 16px;
+    background: var(--ink);
+    color: var(--white);
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+}
+.skip-link:focus { top: 12px; }
+
+/* Navigation, logo og brugerlinks øverst på siden */
+.navbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    min-height: 80px;
+    padding: 12px 80px;
+    background: var(--white);
+    border: 1px solid var(--border);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.brand-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(to right, #0f172a, #4f46e5);
+    color: var(--white);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.brand-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 36px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+}
+
+.nav-links a {
+    display: inline-block;
+    padding: 12px 0;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.nav-links a:hover { color: var(--ink); }
+
+.nav-links a.active {
+    font-weight: 600;
+    color: var(--ink);
+}
+
+/* Fælles udseende for knapper og links med afrundede kanter */
+.pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 11px 24px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+button.pill {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.auth-links {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.user-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.user-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+}
+
+.pill-dark {
+    background: var(--ink);
+    color: var(--white);
+    font-weight: 600;
+}
+.pill-dark:hover { background: #1e293b; }
+
+.pill-light {
+    background: var(--white);
+    color: var(--ink);
+    font-weight: 600;
+}
+.pill-light:hover { background: #e2e8f0; }
+
+.pill-outline {
+    background: var(--white);
+    border-color: var(--ink);
+    color: var(--ink);
+    font-weight: 600;
+}
+.pill-outline:hover { background: var(--surface); }
+
+.pill-ghost {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.24);
+    color: var(--white);
+    font-weight: 500;
+}
+.pill-ghost:hover { background: rgba(255, 255, 255, 0.2); }
+
+.hero .pill:focus-visible {
+    outline-color: var(--white);
+}
+
+/* Forsidens banner, baggrund og handlingsknapper */
+.hero {
+    position: relative;
+    min-height: 430px;
+    overflow: hidden;
+    background: linear-gradient(153deg, #0f172a 0%, #1e1b4b 40.7%, #312e81 74.1%);
+}
+
+.hero::before,
+.hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+.hero::before {
+    left: -100px;
+    top: -160px;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.3), rgba(99, 102, 241, 0) 70%);
+}
+.hero::after {
+    right: -160px;
+    top: -60px;
+    width: 580px;
+    height: 580px;
+    background: radial-gradient(circle, rgba(129, 140, 248, 0.3), rgba(129, 140, 248, 0) 70%);
+}
+
+.hero-banner {
+    position: absolute;
+    left: 40%;
+    top: 1px;
+    z-index: 1;
+    width: 100%;
+    max-width: 1440px;
+    height: auto;
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 38px;
+    padding: calc(min(100vw, 1440px) * 0.186 + 13px) 24px 14px;
+    text-align: center;
+}
+
+.hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px 27px;
+}
+
+.hero-text {
+    margin: 0;
+    max-width: 640px;
+    font-size: 17px;
+    line-height: 26px;
+    color: #cbd5e1;
+}
+
+/* Sektion med introduktion og oversigt over funktioner */
+.features {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 44px;
+    padding: 76px 80px;
+    background: var(--surface);
+}
+
+.section-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+}
+
+.eyebrow {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--indigo);
+}
+
+.section-header h2 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.section-sub {
+    margin: 0;
+    font-size: 16px;
+    color: var(--muted);
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    width: 100%;
+    max-width: 1278px;
+}
+
+.feature {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 26px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+.feature-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    font-size: 18px;
+}
+
+.feature h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+
+.feature p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 21px;
+    color: var(--muted);
+}
+
+/* Kort, der giver en forhåndsvisning af produktets sider */
+.cards-section {
+    display: flex;
+    justify-content: center;
+    padding: 80px;
+    background: var(--white);
+}
+
+.cards-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+    width: 100%;
+    max-width: 1280px;
+}
+
+.title-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.card-visual {
+    position: relative;
+    height: 170px;
+}
+.card-visual-indigo { background: linear-gradient(125.75deg, #1e1b4b 0%, #4f46e5 76.9%); }
+.card-visual-slate  { background: linear-gradient(125.75deg, #0f172a 0%, #334155 76.9%); }
+.card-visual-purple { background: linear-gradient(125.75deg, #311042 0%, #6d28d9 76.9%); }
+
+.mini-ui {
+    position: absolute;
+    left: 50%;
+    top: 38px;
+    width: 260px;
+    max-width: calc(100% - 32px);
+    height: 100px;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 10px;
+}
+
+.bar {
+    position: absolute;
+    left: 19px;
+    display: block;
+    border-radius: 4px;
+}
+.bar-accent { top: 19px; width: 90px; height: 10px; }
+.bar-long   { top: 41px; width: 200px; max-width: calc(100% - 38px); height: 8px; background: rgba(255, 255, 255, 0.35); }
+.bar-short  { top: 59px; width: 150px; max-width: calc(100% - 38px); height: 8px; background: rgba(255, 255, 255, 0.22); }
+
+.card-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 26px;
+}
+
+.card-eyebrow {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    color: var(--indigo);
+}
+
+.card-body h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.card-text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--muted);
+}
+
+.card-link {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+}
+.card-link:hover { text-decoration: underline; }
+
+
+/* Hjælpesektion med ofte stillede spørgsmål */
+.help {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    padding: 76px 80px;
+    background: var(--surface);
+}
+
+.faq {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 760px;
+}
+
+.faq details {
+    padding: 16px 20px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.faq summary {
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+}
+.faq summary:focus-visible {
+    outline: 3px solid var(--indigo);
+    outline-offset: 4px;
+}
+
+.faq p {
+    margin: 12px 0 0;
+    font-size: 14px;
+    line-height: 21px;
+    color: var(--muted);
+}
+.faq p a { color: var(--ink); text-decoration: underline; }
+
+/* Sidefod med kontaktoplysninger og hjælpelinks */
+.site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding: 28px 80px;
+    background: var(--ink);
+    color: #cbd5e1;
+    font-size: 14px;
+}
+.site-footer p { margin: 0; }
+.footer-links {
+    display: flex;
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.site-footer a:hover { color: var(--white); text-decoration: underline; }
+.site-footer a:focus-visible { outline-color: var(--white); }
+
+/* Tilpasser layout og afstande til mindre skærme */
+@media (max-width: 1200px) {
+    .navbar { padding-left: 32px; padding-right: 32px; }
+    .features, .cards-section, .help, .site-footer { padding-left: 32px; padding-right: 32px; }
+    .features-grid, .cards-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+    .hero { min-height: 0; }
+    .hero-content { padding-bottom: 40px; }
+    .navbar { padding-left: 16px; padding-right: 16px; }
+    .features, .cards-section { padding: 48px 16px; }
+    .help { padding: 48px 16px; }
+    .site-footer { padding: 24px 16px; }
+    .features-grid, .cards-row { grid-template-columns: minmax(0, 1fr); }
+    .section-header h2 { font-size: 26px; }
+}

@@ -36,7 +36,6 @@ CREATE TABLE `USER` (
                         role ENUM('CHEF', 'PL', 'EMPLOYEE') NOT NULL,
                         daily_capacity_hours DECIMAL(4,2) NOT NULL DEFAULT 7.40,
 
-                        CONSTRAINT uk_user_username UNIQUE (username),
                         CONSTRAINT uk_user_email UNIQUE (email),
                         CONSTRAINT fk_user_organization
                             FOREIGN KEY (organization_id) REFERENCES ORGANIZATION(id)
@@ -129,7 +128,7 @@ CREATE TABLE TASK (
                       start_date DATE NOT NULL,
                       end_date DATE NOT NULL,
                       status ENUM('NOT_STARTED', 'IN_PROGRESS', 'COMPLETED') NOT NULL DEFAULT 'NOT_STARTED',
-
+                      allocation_percent INT NOT NULL DEFAULT 100,
                       CONSTRAINT fk_task_sub_project
                           FOREIGN KEY (sub_project_id) REFERENCES SUB_PROJECT(id)
                               ON DELETE CASCADE,
@@ -155,7 +154,7 @@ CREATE TABLE SUB_TASK (
                           start_date DATE NOT NULL,
                           end_date DATE NOT NULL,
                           status ENUM('NOT_STARTED', 'IN_PROGRESS', 'COMPLETED') NOT NULL DEFAULT 'NOT_STARTED',
-
+                          allocation_percent INT NOT NULL DEFAULT 100,
                           CONSTRAINT fk_sub_task_task
                               FOREIGN KEY (task_id) REFERENCES TASK(id)
                                   ON DELETE CASCADE,

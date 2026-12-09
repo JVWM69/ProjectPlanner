@@ -1,0 +1,54 @@
+<!-- Angiver HTML5-dokumenttype -->
+<!DOCTYPE html>
+
+<!-- Grundelementet for siden, med dansk sprog og Thymeleaf -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<!-- Indlæser det fælles head-element og sideoverskriften -->
+<head th:replace="~{fragments :: head('Log ind | Super Project Planner')}"></head>
+
+<body>
+<!-- Indsætter den fælles navigation -->
+<header th:replace="~{fragments :: nav}"></header>
+
+<!-- Sidens indhold er begrænset til en smal sidecontainer -->
+<main class="page page--narrow">
+    <!-- Overskrift og introduktion til login-siden -->
+    <h1 class="page__title">Log ind</h1>
+    <p class="page__lead">Log ind for at få adgang til Super Project Planner.</p>
+
+    <!-- Viser denne fejlmeddelelse, hvis login-parameteren error findes -->
+    <p class="alert alert--error" th:if="${param.error}" role="alert">Forkert email eller kodeord.</p>
+    <!-- Viser denne meddelelse efter oprettelse af en bruger -->
+    <p class="alert alert--ok" th:if="${param.registered}" role="status">Din bruger er oprettet. Du kan nu logge ind.</p>
+
+    <!-- Sender formularen med POST til login-ruten -->
+    <form class="card form" th:action="@{/login}" method="post">
+        <!-- Email-felt -->
+        <div class="field">
+            <!-- Teksten er knyttet til email-inputtet -->
+            <label for="email">Email</label>
+            <!-- Modtager email, bruger email-autofuldførelse og er obligatorisk -->
+            <input id="email" name="email" type="email" autocomplete="email" required="required" autofocus="autofocus"/>
+        </div>
+
+        <!-- Kodeordsfelt -->
+        <div class="field">
+            <!-- Teksten er knyttet til kodeords-inputtet -->
+            <label for="password">Kodeord</label>
+            <!-- Skjuler indtastet tekst og bruger autofuldførelse til eksisterende kodeord -->
+            <input id="password" name="password" type="password" autocomplete="current-password" required="required"/>
+        </div>
+
+        <!-- Sender loginformularens indhold -->
+        <button type="submit" class="btn">Log ind</button>
+    </form>
+
+    <!-- Link til siden, hvor en ny bruger kan oprettes -->
+    <p class="aut-switch">Har du ikke en bruger? <a th:href="@{/register}">Opret bruger</a></p>
+</main>
+
+<!-- Indsætter den fælles sidefod -->
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SST · Projects</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link href="../static/css/styles.css" th:href="@{/css/styles.css}" rel="stylesheet">
+    <style>.board-panel > div:last-child { max-height: 18rem; overflow-y: auto; overflow-x: hidden; }</style>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: Navbar}"></div>
+
+<main class="container-xxl py-4 py-lg-5 px-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <h1 class="h4 fw-bold mb-0">Projects</h1>
+        <a class="btn btn-primary rounded-pill px-4 py-2 fw-semibold"
+           href="#" th:href="@{/addPlanItem(type='PROJECT')}">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add new project
+        </a>
+    </div>
+
+    <div class="d-flex flex-column gap-3">
+        <article class="task-card p-3" th:each="project : ${projects}">
+            <form class="card" th:action="@{/project/{projectId}(projectId=${project.id()})}" method="post">
+                <button type="submit" class="btn text-start w-100 p-3">
+                    <header class="d-flex align-items-start justify-content-between gap-2 mb-1">
+                        <h2 class="fs-6 fw-semibold mb-0" th:text="${project.title()}">
+                            Dashboard Wireframes 1 &amp; 2
+                        </h2>
+                    </header>
+                </button>
+            </form>
+            <div class="d-flex align-items-center gap-2 mt-2">
+                <form th:action="@{/deletePlanItem}" method="post" class="m-0">
+                    <input type="hidden" name="type" value="PROJECT">
+                    <input type="hidden" name="id" th:value="${project.id()}">
+                    <input type="hidden" name="projectId" th:value="${project.id()}">
+                    <button type="submit" class="btn btn-sm btn-danger rounded-pill px-3 fw-semibold">
+                        <i class="bi bi-trash me-1" aria-hidden="true"></i>Delete
+                    </button>
+                </form>
+            </div>
+        </article>
+    </div>
+</main>
+
+
+</body>
+</html>

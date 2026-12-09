@@ -1,0 +1,54 @@
+/* Styles kun til register.html – bygger oven på Bootstrap 5.3 og styles.css */
+
+/* Farver til venstre side. Slutfarven er den samme som .brand-mark i styles.css */
+:root {
+    --register-hero-start: #4a3f7d;
+    --register-hero-end: #272459;
+    --register-hero-glow: rgba(129, 140, 248, 0.25);
+
+    /* Afstand fra midten af siden ned til midten af skills-felterne.
+       Målt i Chrome. Skal justeres, hvis felter over skills flyttes eller fjernes */
+    --register-slogan-offset: 10.86rem;
+}
+
+/* Venstre side: blå/lilla baggrund med et svagt lys bag jordkloden i banneret */
+.register-hero {
+    min-height: 18rem;
+    background:
+        radial-gradient(circle at 10% 5%, var(--register-hero-glow), transparent 45%),
+        linear-gradient(165deg, var(--register-hero-start) 0%, var(--register-hero-end) 100%);
+}
+
+/* Sloganet. clamp() skalerer teksten mellem mobil og desktop */
+.register-hero__slogan {
+    padding: 2rem 1.5rem 3rem;
+    font-size: clamp(1.25rem, 2vw, 1.75rem);
+    line-height: 1.35;
+}
+
+/* Smal kolonne til formularen, så felterne ikke bliver for brede på store skærme */
+.register-form {
+    max-width: 26rem;
+}
+
+/* Samme højde som et Bootstrap-tekstfelt: linjehøjde + padding top/bund + kant top/bund */
+.register-skill-select {
+    height: calc(1.5em + 0.75rem + calc(var(--bs-border-width, 1px) * 2));
+}
+
+/* Desktop (≥992px), hvor de to sider står side om side:
+   sloganet placeres ud fra midten, så det følger den lodret centrerede formular */
+@media (min-width: 992px) {
+    .register-hero {
+        position: relative;
+    }
+
+    .register-hero__slogan {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: calc(50% + var(--register-slogan-offset));
+        transform: translateY(-50%);
+        padding: 0 1.5rem;
+    }
+}
