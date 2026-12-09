@@ -1,60 +1,130 @@
 <!-- Angiver, at dokumentet bruger HTML5 -->
 <!DOCTYPE html>
-<!-- HTML-dokumentets rod og sidens sprog -->
-<html lang="da" xmlns:tn="http://www.thymeleaf.org">
-<!-- Indlæser fælles head-indhold med sidens titel -->
-<head th:replace="~{fragments :: head('Opret bruger | Wishlist')}"></head>
-<body>
-<!-- Indlæser den fælles navigation -->
-<header th:replace="~{fragments :: nav}"></header>
+<!-- Sidens grundelement med engelsk sprog og Thymeleaf-understøttelse -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!-- Samme head-opbygning som dashboard.html og assignUser.html -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SST · Register</title>
+    <!-- Fælles stylesheets i samme rækkefølge som de andre templates -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link href="../static/css/styles.css" th:href="@{/css/styles.css}" rel="stylesheet">
+    <!-- Sidens egne styles indlæses sidst, så de kan bygge videre på de fælles -->
+    <link href="../static/css/register.css" th:href="@{/css/register.css}" rel="stylesheet">
+</head>
+<!-- Body er en lodret flexbox, så <main> kan fylde hele skærmens højde -->
+<body class="d-flex flex-column">
 
-<!-- Samler sidens hovedindhold i en smal container -->
-<main class="page page--narrow">
-    <!-- Sidens overskrift -->
-    <h1 class="page__title">Opret bruger</h1>
-    <!-- Kort introduktion til registreringen -->
-    <p class="page__lead">Det tager under et minut.</p>
+<!-- Sidens indhold: delt i en blå venstre side og en hvid højre side -->
+<main class="flex-grow-1 d-flex flex-column">
+    <div class="row g-0 flex-grow-1">
 
-    <!-- Viser en fejl, hvis controlleren har sendt en fejlbesked -->
-    <p class="alert alert--error" th:if="${error}" th:text="${error}" role="alert">Fejl</p>
+        <!-- Venstre side: banner øverst og slogan nederst -->
+        <section class="col-12 col-lg-6 register-hero d-flex flex-column text-white">
+            <img class="w-100 h-auto"
+                 src="../static/images/hero-banner.png"
+                 th:src="@{/images/hero-banner.png}"
+                 alt="Super Project Planner – Project planning running smoothly">
 
-    <!-- Sender registreringsoplysningerne til register-ruten med POST -->
-    <form class="card form" th:action="@{/register}" method="post">
-        <!-- Felt til brugerens navn -->
-        <div class="field">
-            <!-- Etiket til navnefeltet -->
-            <label for="name">Navn</label>
-            <!-- Navn, højst 100 tegn, udfyldes automatisk og er påkrævet -->
-            <input id="name" name="name" type="text" maxlength="100" autocomplete="name" required="required"
-                   th:value="${name}" autofocus="autofocus"/>
-        </div>
-        <!-- Felt til brugerens email -->
-        <div class="field">
-            <!-- Etiket til emailfeltet -->
-            <lable for="email">Email</lable>
-            <!-- Emailadresse, højst 100 tegn, udfyldes automatisk og er påkrævet -->
-            <input id="email" name="email" type="email" maxlength="100" autocomplete="email" required="required"
-                   th:value="${email}"/>
-        </div>
-        <!-- Felt til brugerens kodeord -->
-        <div class="field">
-            <!-- Etiket til kodeordsfeltet -->
-            <label for="password">Kodeord</label>
-            <!-- Kodeord på 8 til 72 tegn; browseren kan foreslå et nyt kodeord -->
-            <input id="password" name="password" type="password" minlength="8" maxlength="72"
-                   autocomplete="new-password" required="required"/>
-            <!-- Viser kravene til kodeordet -->
-            <span class="field__hint">Mindst 8 tegn, med mindst ét bogstav og ét tal.</span>
-        </div>
-        <!-- Sender registreringsformularen -->
-        <button type="submit" class="btn">Opret bruger</button>
-    </form>
+            <!-- mt-auto skubber sloganet ned i bunden af kolonnen -->
+            <p class="register-hero__slogan mt-auto mb-0">
+                Organize your time<br>
+                <strong>Manage your projects with Super Project Planner</strong>
+            </p>
+        </section>
 
-    <!-- Link til login for brugere, der allerede har en konto -->
-    <p class="auth-switch">Har du allerede en bruger? <a th:href="@{/login}">Log ind</a></p>
+        <!-- Højre side: tilbage-knap og registreringsformular -->
+        <section class="col-12 col-lg-6 bg-white d-flex flex-column p-4">
+
+            <!-- Knap i øverste højre hjørne, der fører tilbage til forsiden -->
+            <div class="d-flex justify-content-end">
+                <a class="btn btn-outline-secondary fw-semibold" href="#" th:href="@{/}">
+                    Back to website<i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                </a>
+            </div>
+
+            <!-- my-auto centrerer formularen lodret i den hvide side -->
+            <div class="register-form w-100 mx-auto my-auto py-4">
+                <h1 class="h3 fw-bold text-uppercase mb-2">Register</h1>
+                <p class="text-secondary mb-4">Create your account by filling in the fields below.</p>
+
+                <!-- Sender formularen med POST til register-ruten -->
+                <form th:action="@{/register}" method="post">
+
+                    <!-- Række 1: Full Name og Username side om side (stables på små skærme) -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-sm-6">
+                            <label for="fullName" class="form-label small fw-medium">Full Name</label>
+                            <input id="fullName" name="fullName" type="text" class="form-control"
+                                   placeholder="First and last name..." autocomplete="name" required>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label for="username" class="form-label small fw-medium">Username</label>
+                            <input id="username" name="username" type="text" class="form-control"
+                                   placeholder="Choose a username..." autocomplete="username" required>
+                        </div>
+                    </div>
+
+                    <!-- Role – værdierne matcher role-ENUM'en i schema.sql -->
+                    <div class="mb-3">
+                        <label for="role" class="form-label small fw-medium">Role</label>
+                        <select id="role" name="role" class="form-select" required>
+                            <!-- Tom værdi gør, at required tvinger brugeren til at vælge -->
+                            <option value="" selected disabled>Choose role...</option>
+                            <option value="EMPLOYEE">Employee</option>
+                            <option value="PL">Projectleader</option>
+                        </select>
+                    </div>
+
+                    <!-- Organization -->
+                    <div class="mb-3">
+                        <label for="organization" class="form-label small fw-medium">Organization</label>
+                        <input id="organization" name="organization" type="text" class="form-control"
+                               placeholder="Enter company name..." autocomplete="organization" required>
+                    </div>
+
+                    <!-- CVR number (må være tomt jf. user story #97) -->
+                    <div class="mb-3">
+                        <label for="cvrNumber" class="form-label small fw-medium">CVR number</label>
+                        <input id="cvrNumber" name="cvrNumber" type="text" class="form-control"
+                               placeholder="Enter CVR number (optional)..." inputmode="numeric">
+                    </div>
+
+                    <!-- Skills: to varianter side om side – slet den, I ikke vælger -->
+                    <div class="row g-3 mb-3">
+                        <!-- Variant A: fritekst -->
+                        <div class="col-12 col-sm-6">
+                            <label for="skills" class="form-label small fw-medium">Skills</label>
+                            <input id="skills" name="skills" type="text" class="form-control"
+                                   placeholder="e.g. Java, SQL..." required>
+                        </div>
+                        <!-- Variant B: vælg flere fra en liste, som controlleren sender med i modellen -->
+                        <div class="col-12 col-sm-6">
+                            <label for="skillIds" class="form-label small fw-medium">Choose skills</label>
+                            <!-- Ingen required: listen er tom, indtil ${skills} findes i modellen -->
+                            <select id="skillIds" name="skillIds" class="form-select register-skill-select" multiple>
+                                <option th:each="s : ${skills}" th:value="${s.id()}" th:text="${s.name()}"></option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Daily capacity hours: tal mellem 0 og 24 i spring af en halv time -->
+                    <div class="mb-4">
+                        <label for="dailyCapacityHours" class="form-label small fw-medium">Daily capacity hours</label>
+                        <input id="dailyCapacityHours" name="dailyCapacityHours" type="number" class="form-control"
+                               placeholder="e.g. 7.5" min="0" max="24" step="0.50" required>
+                    </div>
+
+                    <!-- Sender registreringsformularen -->
+                    <button type="submit" class="btn btn-dark w-100 fw-semibold py-2">Register</button>
+                </form>
+            </div>
+        </section>
+
+    </div>
 </main>
 
-<!-- Indlæser den fælles sidefod -->
-<footer th:replace="~{fragments :: footer}"></footer>
 </body>
 </html>
