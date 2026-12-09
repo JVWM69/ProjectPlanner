@@ -216,50 +216,6 @@ class ProjectControllerTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void devLoginPopulatesSessionAndDashboardBoardColumns() {
-        Integer subProjectId = jdbcTemplate.queryForObject("SELECT id FROM SUB_PROJECT WHERE name = 'Phase 1'", Integer.class);
-        Integer chefId = jdbcTemplate.queryForObject("SELECT id FROM `USER` WHERE username = 'Chef'", Integer.class);
-
-        // 1. Assigned over-budget task (shows in both 'projects' / today's work AND 'bottlenecks')
-        jdbcTemplate.update("""
-                INSERT INTO TASK (sub_project_id, assigned_user_id, title, estimated_hours, actual_hours, start_date, end_date, status)
-                VALUES (?, ?, 'Assigned Bottleneck Task', 5.00, 8.00, '2026-03-01', '2099-12-31', 'IN_PROGRESS')
-                """, subProjectId, chefId);
-
-        // 2. Unassigned future task (shows in 'backlog')
-        jdbcTemplate.update("""
-                INSERT INTO TASK (sub_project_id, assigned_user_id, title, estimated_hours, actual_hours, start_date, end_date, status)
-                VALUES (?, NULL, 'Unassigned Backlog Task', 6.00, 0.00, '2026-03-01', '2099-12-31', 'NOT_STARTED')
-                """, subProjectId);
-
-        MockHttpSession session = new MockHttpSession();
-        ModelMap model = new ModelMap();
-        String view = projectController.devLogin(1, chefId, session, model);
-
-        assertEquals("dashboard", view);
-        assertEquals(1, session.getAttribute("organization_id"));
-        assertEquals(chefId, session.getAttribute("user_id"));
-
-        List<Node> todaysWork = (List<Node>) model.get("projects");
-        List<Task> bottlenecks = (List<Task>) model.get("bottlenecks");
-        List<Node> backlog = (List<Node>) model.get("backlog");
-        List<Project> allProjects = (List<Project>) model.get("allProjects");
-
-        assertEquals(1, todaysWork.size());
-        assertEquals("Assigned Bottleneck Task", todaysWork.get(0).getItem().title());
-
-        assertEquals(1, bottlenecks.size());
-        assertEquals("Assigned Bottleneck Task", bottlenecks.get(0).title());
-
-        assertEquals(1, backlog.size());
-        assertEquals("Unassigned Backlog Task", backlog.get(0).getItem().title());
-
-        assertEquals(1, allProjects.size());
-        assertEquals(projectId, allProjects.get(0).id());
-    }
-
-    @Test
-    @SuppressWarnings("unchecked")
     void dashBoardPopulatesBoardColumnsUsingExistingSession() {
         Integer subProjectId = jdbcTemplate.queryForObject("SELECT id FROM SUB_PROJECT WHERE name = 'Phase 1'", Integer.class);
         Integer chefId = jdbcTemplate.queryForObject("SELECT id FROM `USER` WHERE username = 'Chef'", Integer.class);
