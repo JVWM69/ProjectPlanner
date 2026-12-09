@@ -1,0 +1,64 @@
+<!-- Angiver, at dokumentet bruger HTML5 -->
+<!DOCTYPE html>
+<!-- HTML-dokumentets rod og sidens sprog -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!-- Indeholder metadata og ressourcer til siden -->
+<head>
+    <!-- Angiver tegnsættet, så danske bogstaver vises korrekt -->
+    <meta charset="UTF-8">
+    <!-- Tilpasser sidens bredde til skærmens størrelse -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Sidens titel i browserfanen -->
+    <title>Log ind - Super Project Planner</title>
+    <!-- Indlæser sidens stylesheet -->
+    <link rel="stylesheet" th:href="@{/css/employee-login.css}">
+</head>
+<body>
+<!-- Samler sidens synlige indhold -->
+<main>
+    <!-- Viser produktets navn og logo-styling -->
+    <p class="brand">Super<span>Project Planner</span></p>
+    <!-- Viser sidens korte undertitel -->
+    <p class="tagline">Super Project Planner</p>
+
+    <!-- Sidens overskrift -->
+    <h1>Log ind</h1>
+
+    <!-- Viser en fejlbesked, hvis controlleren har sendt en -->
+    <div class="alert alert-error" role="alert" th:if="${error}" th:text="${error}">
+        Forkert brugernavn eller adgangskode
+    </div>
+
+    <!-- Viser en statusbesked, hvis controlleren har sendt en -->
+    <div class="alert alert-ok" role="status" th:if="${message}" th:text="${message}">
+        Du er nu logget ud
+    </div>
+
+    <!-- Sender loginoplysninger til login-ruten med POST -->
+    <form method="post" th:action="@{/login}">
+        <!-- Felt til medarbejderens brugernavn -->
+        <div class="field">
+            <!-- Etiket til brugernavnsfeltet -->
+            <label for="username">Brugernavn</label>
+            <!-- Brugernavn, der skal udfyldes før formularen sendes -->
+            <input type="text" id="username" name="username"
+                   autocomplete="username" required autofocus>
+        </div>
+
+        <!-- Felt til medarbejderens adgangskode -->
+        <div class="field">
+            <!-- Etiket til adgangskodefeltet -->
+            <lable for="password">Adgangskode</lable>
+            <!-- Skjult adgangskodefelt, der skal udfyldes -->
+            <input type="password" id="password" name="password"
+                   autocomplete="current-password" required>
+
+        </div>
+
+        <!-- Sender loginformularen -->
+        <button type="submit">Log ind</button>
+    </form>
+
+</main>
+</body>
+</html>
