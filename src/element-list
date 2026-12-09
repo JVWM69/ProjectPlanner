@@ -1,0 +1,7 @@
+projectplanner
+projectplanner.controller
+projectplanner.dto
+projectplanner.Model
+projectplanner.Repository
+projectplanner.security
+projectplanner.service

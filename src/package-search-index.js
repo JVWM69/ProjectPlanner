@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html","k":"18"},{"l":"projectplanner"},{"l":"projectplanner.controller"},{"l":"projectplanner.dto"},{"l":"projectplanner.Model"},{"l":"projectplanner.Repository"},{"l":"projectplanner.security"},{"l":"projectplanner.service"}];updateSearchResults();
