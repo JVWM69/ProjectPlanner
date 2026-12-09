@@ -57,6 +57,7 @@ class CRUDControllerTest {
     void showAddPlanItemPopulatesModelWithTypeParentIdUsersAndSkills() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
+        session.setAttribute("user_id", leaderId);
         Model model = new ExtendedModelMap();
 
         String view = crudController.showAddPlanItem("TASK", 42, session, model);
@@ -79,6 +80,7 @@ class CRUDControllerTest {
     void addPlanItemCreatesAllFourLevelsEndToEndAndRedirectsToProject() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
+        session.setAttribute("user_id", leaderId);
 
         // 1. Create PROJECT
         String projectView = crudController.AddPlanItem(
@@ -156,6 +158,7 @@ class CRUDControllerTest {
     void addPlanItemReturnsFormViewAndRepopulatesModelOnFailure() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
+        session.setAttribute("user_id", leaderId);
         Model model = new ExtendedModelMap();
 
         // Missing projectLeaderId for PROJECT fails validation and re-renders form with dropdown data intact
@@ -179,6 +182,7 @@ class CRUDControllerTest {
     void deletePlanItemDeletesItemsAndRedirectsToTreeOrProjectList() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("organization_id", 1);
+        session.setAttribute("user_id", leaderId);
 
         crudController.AddPlanItem("PROJECT", null, session, new ExtendedModelMap(),
                 "Delete Flow Project", LocalDate.of(2026, 5, 1), LocalDate.of(2026, 7, 1),
@@ -207,5 +211,14 @@ class CRUDControllerTest {
 
         assertEquals("redirect:/project", crudController.deletePlanItem("PROJECT", projectId, projectId, session));
         assertNull(projectService.getProjectTree(projectId));
+    }
+
+    @Test
+    void crudEndpointsRedirectToLoginWhenUserNotInSession() {
+        MockHttpSession emptySession = new MockHttpSession();
+        assertEquals("redirect:/login", crudController.showAddPlanItem("PROJECT", null, emptySession, new ExtendedModelMap()));
+        assertEquals("redirect:/login", crudController.AddPlanItem("PROJECT", null, emptySession, new ExtendedModelMap(),
+                "No Auth", LocalDate.of(2026, 5, 1), LocalDate.of(2026, 6, 1), "Desc", leaderId, null, null, null));
+        assertEquals("redirect:/login", crudController.deletePlanItem("PROJECT", 1, 1, emptySession));
     }
 }
