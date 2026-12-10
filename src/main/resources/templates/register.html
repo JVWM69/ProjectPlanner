@@ -56,67 +56,42 @@
                 <!-- Sender formularen med POST til register-ruten -->
                 <form th:action="@{/register}" method="post">
 
-                    <!-- Række 1: Full Name og Username side om side (stables på små skærme) -->
-                    <div class="row g-3 mb-3">
-                        <div class="col-12 col-sm-6">
-                            <label for="fullName" class="form-label small fw-medium">Full Name</label>
-                            <input id="fullName" name="fullName" type="text" class="form-control"
-                                   placeholder="First and last name..." autocomplete="name" required>
-                        </div>
-                        <div class="col-12 col-sm-6">
-                            <label for="username" class="form-label small fw-medium">Username</label>
-                            <input id="username" name="username" type="text" class="form-control"
-                                   placeholder="Choose a username..." autocomplete="username" required>
-                        </div>
+                    <!-- Række 1: user name-->
+                    <div class="mb-3">
+                        <label for="username" class="form-label small fw-medium">Username</label>
+                        <input id="username" name="username" type="text" class="form-control"
+                               placeholder="Choose a username..." autocomplete="username" required>
                     </div>
 
-                    <!-- Role – værdierne matcher role-ENUM'en i schema.sql -->
+                    <!--Adgangskode-->
                     <div class="mb-3">
-                        <label for="role" class="form-label small fw-medium">Role</label>
-                        <select id="role" name="role" class="form-select" required>
-                            <!-- Tom værdi gør, at required tvinger brugeren til at vælge -->
-                            <option value="" selected disabled>Choose role...</option>
-                            <option value="EMPLOYEE">Employee</option>
-                            <option value="PL">Projectleader</option>
-                        </select>
+                        <label for="password" class="form-label small fw-medium">Password</label>
+                        <input id="password" name="password" type="password" class="form-control"
+                               placeholder="type password"
+                               autocomplete="password" required="required"/>
+
                     </div>
 
                     <!-- Organization -->
                     <div class="mb-3">
                         <label for="organization" class="form-label small fw-medium">Organization</label>
-                        <input id="organization" name="organization" type="text" class="form-control"
+                        <input id="organization" name="companyName" type="text" class="form-control"
                                placeholder="Enter company name..." autocomplete="organization" required>
                     </div>
 
                     <!-- CVR number (må være tomt jf. user story #97) -->
                     <div class="mb-3">
                         <label for="cvrNumber" class="form-label small fw-medium">CVR number</label>
-                        <input id="cvrNumber" name="cvrNumber" type="text" class="form-control"
+                        <input id="cvrNumber" name="cvr_number" type="text" class="form-control"
                                placeholder="Enter CVR number (optional)..." inputmode="numeric">
                     </div>
 
-                    <!-- Skills: to varianter side om side – slet den, I ikke vælger -->
-                    <div class="mb-3">
-                        <!-- Variant A: fritekst -->
-                        <div class="mb-3">
-                            <label for="skills" class="form-label small fw-medium">Skills</label>
-                            <input id="skills" name="skills" type="text" class="form-control"
-                                   placeholder="e.g. Java, SQL..." required>
-                        </div>
-                    </div>
 
-                    <!-- Daily capacity hours: tal mellem 0 og 24 i spring af en halv time -->
-                    <div class="mb-4">
-                        <label for="dailyCapacityHours" class="form-label small fw-medium">Daily capacity hours</label>
-                        <input id="dailyCapacityHours" name="dailyCapacityHours" type="number" class="form-control"
-                               placeholder="e.g. 7.5" min="0" max="24" step="0.50" required>
-                    </div>
 
                     <!-- Sender registreringsformularen -->
                     <button type="submit" class="btn btn-dark w-100 fw-semibold py-2">Register</button>
                 </form>
             </div>
-            </p>
         </section>
 
     </div>

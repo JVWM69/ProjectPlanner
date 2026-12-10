@@ -23,12 +23,15 @@ public class LoginController {
     }
 
     @PostMapping("/login")
-    public String login(@RequestParam(required = false) String email, @RequestParam(required = false) String password, HttpSession session, ModelMap model){
+    public String login(
+            @RequestParam(required = false) String email,
+            @RequestParam(required = false) String password, HttpSession session, ModelMap model){
         if(userService.checkLogin(email,password,session) == 1) {
             model.addAttribute("email", email);
             System.out.println("login success");
-            return "redirect:/";
+            return "redirect:/dashboard";
         }else {
+            //fixme lav exception i stedet
             System.out.println("login failed");
             return "redirect:/";
         }
