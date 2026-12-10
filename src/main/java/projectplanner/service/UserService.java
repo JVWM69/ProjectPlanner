@@ -3,6 +3,7 @@ package projectplanner.service;
 import org.springframework.stereotype.Service;
 import projectplanner.Repository.UserRepository;
 import jakarta.servlet.http.HttpSession;
+import projectplanner.exceptions.RegistrationException;
 
 @Service
 public class UserService {
@@ -19,7 +20,12 @@ public class UserService {
     public int registerLogin(String username, String password,String name, String cvr_number) {
         System.out.println("service called");
         // registers a brand new organization along with its chef user
-        return userRepository.registerCheck(username, password, name, cvr_number);
+        int result = userRepository.registerCheck(username, password, name, cvr_number);
+
+        if (result !=1) {
+            throw new RegistrationException();
+        }
+        return result;
     }
     public int registerUserLogin(String username, String password, HttpSession session) {
         System.out.println("service called");
