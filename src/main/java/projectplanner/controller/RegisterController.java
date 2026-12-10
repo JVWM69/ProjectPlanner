@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import projectplanner.service.UserService;
+import projectplanner.exceptions.RegistrationException;
 
 @Controller
 public class RegisterController {
@@ -23,15 +24,17 @@ public class RegisterController {
             @RequestParam(required = false) String password,
             @RequestParam(required = false) String name,
             @RequestParam(required = false) String cvr_number, ModelMap model) {
-        if (userService.registerLogin(username, password, name, cvr_number) == 1) {
+        try {
+            userService.registerLogin(username, password, name, cvr_number);
             System.out.println("user made");
             model.addAttribute("username", username);
             return "login";
-        } else {
-            System.out.println("error");
-            model.addAttribute("error", "Registration failed");
 
-            return "redirect:/";
+        } catch (RegistrationException e){
+
+            model.addAttribute("error", e.getMessage());
+
+            return "register";
         }
     }
 

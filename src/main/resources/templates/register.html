@@ -50,6 +50,9 @@
                 <h1 class="h3 fw-bold text-uppercase mb-2">Register</h1>
                 <p class="text-secondary mb-4">Create your account by filling in the fields below.</p>
 
+                <p class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}"></p>
+
+
                 <!-- Sender formularen med POST til register-ruten -->
                 <form th:action="@{/register}" method="post">
 
@@ -121,6 +124,7 @@
                     <button type="submit" class="btn btn-dark w-100 fw-semibold py-2">Register</button>
                 </form>
             </div>
+            </p>
         </section>
 
     </div>
