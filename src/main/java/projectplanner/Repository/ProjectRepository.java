@@ -31,6 +31,31 @@ public class ProjectRepository {
         return db.query(sql, DataClassRowMapper.newInstance(Project.class), session.getAttribute("organization_id"));
     }
 
+    public List<PlanItem> findUnassignedTasksByOrg(int organizationId) {
+        String taskSql = """
+                SELECT t.id, t.sub_project_id, t.title, t.estimated_hours, t.assigned_user_id, t.required_skill_id
+                FROM TASK t
+                JOIN SUB_PROJECT sp ON t.sub_project_id = sp.id
+                JOIN PROJECT p ON sp.project_id = p.id
+                WHERE p.organization_id = ? AND t.assigned_user_id IS NULL
+                """;
+        List<Task> tasks = db.query(taskSql, DataClassRowMapper.newInstance(Task.class), organizationId);
+
+        String subTaskSql = """
+                SELECT st.id, st.task_id, st.title, st.estimated_hours, st.assigned_user_id, st.required_skill_id
+                FROM SUB_TASK st
+                JOIN TASK t ON st.task_id = t.id
+                JOIN SUB_PROJECT sp ON t.sub_project_id = sp.id
+                JOIN PROJECT p ON sp.project_id = p.id
+                WHERE p.organization_id = ? AND st.assigned_user_id IS NULL
+                """;
+        List<SubTask> subTasks = db.query(subTaskSql, DataClassRowMapper.newInstance(SubTask.class), organizationId);
+
+        List<PlanItem> items = new ArrayList<>(tasks);
+        items.addAll(subTasks);
+        return items;
+    }
+
     public List<PlanItem> findAllTasksByAssigned(Object userId) {
         if (userId == null) {
             List<Task> tasks = db.query(

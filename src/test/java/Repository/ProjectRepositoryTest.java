@@ -230,4 +230,12 @@ class ProjectRepositoryTest {
         otherOrgSession.setAttribute("organization_id", 999);
         assertTrue(projectRepository.findBottleneckTasks(otherOrgSession).isEmpty());
     }
+
+    @Test
+    void findUnassignedTasksByOrgScopesResultsToOrganization() {
+        List<PlanItem> org1Items = projectRepository.findUnassignedTasksByOrg(1);
+        assertEquals(2, org1Items.size());
+
+        assertTrue(projectRepository.findUnassignedTasksByOrg(999).isEmpty());
+    }
 }
