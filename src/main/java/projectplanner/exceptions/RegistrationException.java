@@ -1,3 +1,4 @@
+
 package projectplanner.exceptions;
 
 public class RegistrationException extends RuntimeException {
