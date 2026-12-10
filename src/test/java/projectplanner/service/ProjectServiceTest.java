@@ -188,22 +188,28 @@ class ProjectServiceTest {
     void dashboardMethodsReturnAssignedNodesUnassignedBacklogAndBottlenecks() {
         Integer leaderId = jdbcTemplate.queryForObject("SELECT id FROM `USER` WHERE username = 'Leader'", Integer.class);
 
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("organization_id", 1);
+        session.setAttribute("user_id", leaderId);
+
         // Initially Task A1 + 2 SubTasks are all unassigned (3 items in backlog)
-        List<Node> initialBacklog = projectService.getUnassignedTasks();
+        List<Node> initialBacklog = projectService.getUnassignedTasks(session);
         assertEquals(3, initialBacklog.size());
 
         // Assign Task A1 to Leader -> Leader gets 1 node in findUsers, 2 subtasks remain in backlog
         assertTrue(projectService.assignUserToTask(task1Id, leaderId));
 
-        MockHttpSession session = new MockHttpSession();
-        session.setAttribute("organization_id", 1);
-        session.setAttribute("user_id", leaderId);
-
         List<Node> assignedNodes = projectService.findUsers(session);
         assertEquals(1, assignedNodes.size());
         assertEquals("Task A1", assignedNodes.get(0).getItem().title());
 
-        assertEquals(2, projectService.getUnassignedTasks().size());
+        assertEquals(2, projectService.getUnassignedTasks(session).size());
+
+        // Different organization with no projects sees an empty backlog
+        MockHttpSession otherOrgSession = new MockHttpSession();
+        otherOrgSession.setAttribute("organization_id", 999);
+        assertTrue(projectService.getUnassignedTasks(otherOrgSession).isEmpty());
+        assertTrue(projectService.getUnassignedTasks(new MockHttpSession()).isEmpty());
 
         // Task A1 has end_date 2026-02-20 (< CURRENT_DATE) and status IN_PROGRESS -> appears in bottlenecks
         List<Task> bottlenecks = projectService.findBottleNecks(session);
