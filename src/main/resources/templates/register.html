@@ -6,7 +6,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SST · Register</title>
+    <title>SPP · Register</title>
     <!-- Fælles stylesheets i samme rækkefølge som de andre templates -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
@@ -48,7 +48,7 @@
             <!-- my-auto centrerer formularen lodret i den hvide side -->
             <div class="register-form w-100 mx-auto my-auto py-4">
                 <h1 class="h3 fw-bold text-uppercase mb-2">Register</h1>
-                <p class="text-secondary mb-4">Create your account by filling in the fields below.</p>
+                <p class="text-secondary mb-4">Make an account for a user or a project leader for your projects!.</p>
 
                 <p class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}"></p>
 
@@ -96,20 +96,12 @@
                     </div>
 
                     <!-- Skills: to varianter side om side – slet den, I ikke vælger -->
-                    <div class="row g-3 mb-3">
+                    <div class="mb-3">
                         <!-- Variant A: fritekst -->
-                        <div class="col-12 col-sm-6">
+                        <div class="mb-3">
                             <label for="skills" class="form-label small fw-medium">Skills</label>
                             <input id="skills" name="skills" type="text" class="form-control"
                                    placeholder="e.g. Java, SQL..." required>
-                        </div>
-                        <!-- Variant B: vælg flere fra en liste, som controlleren sender med i modellen -->
-                        <div class="col-12 col-sm-6">
-                            <label for="skillIds" class="form-label small fw-medium">Choose skills</label>
-                            <!-- Ingen required: listen er tom, indtil ${skills} findes i modellen -->
-                            <select id="skillIds" name="skillIds" class="form-select register-skill-select" multiple>
-                                <option th:each="s : ${skills}" th:value="${s.id()}" th:text="${s.name()}"></option>
-                            </select>
                         </div>
                     </div>
 

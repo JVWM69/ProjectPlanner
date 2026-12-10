@@ -10,6 +10,17 @@ import org.springframework.web.bind.annotation.RequestParam;
 import projectplanner.service.UserService;
 import projectplanner.exceptions.RegistrationException;
 
+/*
+/Register
+- Opret bruger
+- Firma
+- CVR
+
+/Register/user
+
+ */
+
+
 @Controller
 public class RegisterController {
     private final UserService userService;
