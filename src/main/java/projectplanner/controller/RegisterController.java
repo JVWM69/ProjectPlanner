@@ -53,8 +53,7 @@ public class RegisterController {
     public String registerUser(
             @RequestParam(required = false) String fullName,
             @RequestParam(required = false) String username,
-            @RequestParam(required = false) String password, ModelMap model, HttpSession session)m
-            @RequestParam(required = false) String skill, {
+            @RequestParam(required = false) String password, ModelMap model, HttpSession session) {
         //TODO lav exception handler
         if (session.getAttribute("user_id") == null) {
             return "redirect:/register";
