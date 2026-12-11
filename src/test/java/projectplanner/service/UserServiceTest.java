@@ -6,6 +6,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.jdbc.Sql;
 import projectplanner.ProjectPlannerApplication;
+import projectplanner.exceptions.OrganizationAlreadyExistsException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -48,7 +49,8 @@ class UserServiceTest {
     @Test
     void registerLogin() {
         assertEquals(1, userService.registerLogin("William", "54321", "Alpha Org", "11223344"));
-        assertEquals(0, userService.registerLogin("OtherUser", "54321", "Alpha Org", "11223344"));
+        assertThrows(OrganizationAlreadyExistsException.class,
+                () -> userService.registerLogin("OtherUser", "54321", "Alpha Org", "11223344"));
     }
 
     @Test

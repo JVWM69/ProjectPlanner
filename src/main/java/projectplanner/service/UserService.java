@@ -3,7 +3,8 @@ package projectplanner.service;
 import org.springframework.stereotype.Service;
 import projectplanner.Repository.UserRepository;
 import jakarta.servlet.http.HttpSession;
-import projectplanner.exceptions.RegistrationException;
+import projectplanner.exceptions.EmptyFieldException;
+import projectplanner.exceptions.OrganizationAlreadyExistsException;
 
 @Service
 public class UserService {
@@ -22,8 +23,11 @@ public class UserService {
         // registers a brand new organization along with its chef user
         int result = userRepository.registerCheck(username, password, name, cvr_number);
 
-        if (result !=1) {
-            throw new RegistrationException();
+        if (result == -1) {
+            throw new EmptyFieldException("All required fields must be filled out");
+        }
+        if (result == 0) {
+            throw new OrganizationAlreadyExistsException("An organization named '" + name + "' already exists");
         }
         return result;
     }
