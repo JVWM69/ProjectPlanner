@@ -8,7 +8,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import projectplanner.service.UserService;
-import projectplanner.exceptions.RegistrationException;
+import projectplanner.exceptions.EmptyFieldException;
+import projectplanner.exceptions.OrganizationAlreadyExistsException;
 
 /*
 /Register
@@ -41,7 +42,7 @@ public class RegisterController {
             model.addAttribute("username", username);
             return "login";
 
-        } catch (RegistrationException e){
+        } catch (EmptyFieldException | OrganizationAlreadyExistsException e){
 
             model.addAttribute("error", e.getMessage());
 

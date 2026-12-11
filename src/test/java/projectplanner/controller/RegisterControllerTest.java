@@ -31,12 +31,12 @@ class RegisterControllerTest {
     }
 
     @Test
-    void registerFailureRedirectsToRoot() {
+    void registerWithEmptyFieldsShowsError() {
         ModelMap model = new ModelMap();
         String view = registerController.register("", "", "", "", model);
 
-        assertEquals("redirect:/", view);
-        assertEquals("Registration failed", model.get("error"));
+        assertEquals("register", view);
+        assertEquals("All required fields must be filled out", model.get("error"));
     }
 
     @Test

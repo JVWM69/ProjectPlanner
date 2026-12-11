@@ -30,8 +30,11 @@ public class ProjectService {
         return projectRepository.findAllProject(session);
     }
 
-    public List<Node> getUnassignedTasks(){
-        List<PlanItem> planitems = projectRepository.findAllTasksByAssigned(null);
+    public List<Node> getUnassignedTasks(HttpSession session) {
+        if (!(session.getAttribute("organization_id") instanceof Integer organizationId)) {
+            return List.of();
+        }
+        List<PlanItem> planitems = projectRepository.findUnassignedTasksByOrg(organizationId);
         ArrayList<Node> nodes = new ArrayList<>();
         for(PlanItem i : planitems){
             nodes.add(new Node(i));

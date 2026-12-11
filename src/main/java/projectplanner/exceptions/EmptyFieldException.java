@@ -1,8 +1,7 @@
-
 package projectplanner.exceptions;
 
-public class EmptyFieldException extends NullPointerException {
+public class EmptyFieldException extends RuntimeException {
     public EmptyFieldException(String message) {
-        super("field cannot be empty");
+        super(message);
     }
 }
