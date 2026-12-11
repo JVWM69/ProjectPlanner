@@ -24,7 +24,7 @@
         <div class="col-12 col-lg-4">
             <section class="card board-panel rounded-4 p-4 h-100 bg-white" aria-labelledby="heading-bottlenecks">
                 <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
-                    <h2 id="heading-bottlenecks" class="h5 fw-bold mb-0">Bottlenecks</h2>
+                    <h2 id="heading-bottlenecks" class="h5 fw-bold mb-0">Delayed</h2>
                     <span class="badge rounded-pill badge-soft-neutral fw-semibold px-3 py-2"
                           th:text="|${#lists.size(bottlenecks)} ${#lists.size(bottlenecks) == 1 ? 'alert' : 'alerts'}|">0 alerts</span>
                 </div>
@@ -67,7 +67,7 @@
         <div class="col-12 col-lg-4">
             <section class="card board-panel rounded-4 p-4 h-100 bg-white" aria-labelledby="heading-sprint-backlog">
                 <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
-                    <h2 id="heading-sprint-backlog" class="h5 fw-bold mb-0">Sprint backlog</h2>
+                    <h2 id="heading-sprint-backlog" class="h5 fw-bold mb-0">Unassigned</h2>
                     <span class="badge rounded-pill badge-soft-neutral fw-semibold px-3 py-2"
                           th:text="|${#lists.size(backlog)} unassigned|">0 unassigned</span>
                 </div>
