@@ -42,4 +42,14 @@ public class LoginController {
         response.setHeader("Cache-Control", "public, max-age=300");
         return "login";
     }
+
+    @PostMapping("/logout")
+    public String logout(HttpSession session){
+        if (session != null) {
+            session.invalidate();
+        }
+
+        return "redirect:/";
+    }
+
 }
