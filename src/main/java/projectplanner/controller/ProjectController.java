@@ -84,7 +84,7 @@ public class ProjectController {
         // Load whatever data your dashboard needs here (or redirect:/dashboard if you have @GetMapping("/dashboard"))
         model.addAttribute("projects", projectService.findUsers(session));
         model.addAttribute("bottlenecks",projectService.findBottleNecks(session));
-        model.addAttribute("backlog", projectService.getUnassignedTasks());
+        model.addAttribute("backlog", projectService.getUnassignedTasks(session));
         model.addAttribute("allProjects", projectService.getProjects(session));
         return "dashboard";
     }
@@ -99,7 +99,7 @@ public class ProjectController {
         }
         model.addAttribute("projects", projectService.findUsers(session));
         model.addAttribute("bottlenecks",projectService.findBottleNecks(session));
-        model.addAttribute("backlog", projectService.getUnassignedTasks());
+        model.addAttribute("backlog", projectService.getUnassignedTasks(session));
         model.addAttribute("allProjects", projectService.getProjects(session));
         return "dashboard";
     }
