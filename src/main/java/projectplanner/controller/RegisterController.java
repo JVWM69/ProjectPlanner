@@ -50,9 +50,14 @@ public class RegisterController {
     }
 
     @PostMapping("/register/user")
-    public String registerUser(@RequestParam(required = false) String username, @RequestParam(required = false) String password, ModelMap model, HttpSession session){
+    public String registerUser(
+            @RequestParam(required = false) String fullName,
+            @RequestParam(required = false) String username,
+            @RequestParam(required = false) String password, ModelMap model, HttpSession session)m
+            @RequestParam(required = false) String skill, {
+        //TODO lav exception handler
         if (session.getAttribute("user_id") == null) {
-            return "redirect:/login";
+            return "redirect:/register";
         }
         if(userService.registerUserLogin(username,password,session) == 1) {
             System.out.println("user made");
