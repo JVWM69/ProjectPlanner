@@ -11,6 +11,17 @@ import projectplanner.service.UserService;
 import projectplanner.exceptions.EmptyFieldException;
 import projectplanner.exceptions.OrganizationAlreadyExistsException;
 
+/*
+/Register
+- Opret bruger
+- Firma
+- CVR
+
+/Register/user
+
+ */
+
+
 @Controller
 public class RegisterController {
     private final UserService userService;
@@ -23,10 +34,10 @@ public class RegisterController {
     public String register(
             @RequestParam(required = false) String username,
             @RequestParam(required = false) String password,
-            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String companyName,
             @RequestParam(required = false) String cvr_number, ModelMap model) {
         try {
-            userService.registerLogin(username, password, name, cvr_number);
+            userService.registerLogin(username, password, companyName, cvr_number);
             System.out.println("user made");
             model.addAttribute("username", username);
             return "login";
@@ -40,9 +51,13 @@ public class RegisterController {
     }
 
     @PostMapping("/register/user")
-    public String registerUser(@RequestParam(required = false) String username, @RequestParam(required = false) String password, ModelMap model, HttpSession session){
+    public String registerUser(
+            @RequestParam(required = false) String fullName,
+            @RequestParam(required = false) String username,
+            @RequestParam(required = false) String password, ModelMap model, HttpSession session) {
+        //TODO lav exception handler
         if (session.getAttribute("user_id") == null) {
-            return "redirect:/login";
+            return "redirect:/register";
         }
         if(userService.registerUserLogin(username,password,session) == 1) {
             System.out.println("user made");
