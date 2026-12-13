@@ -27,7 +27,7 @@ INSERT INTO USER_SKILL (user_id, skill_id) VALUES
 
 -- 5. PROJECTS (3 in Org 1 with different deadlines/statuses, 1 in Org 2)
 INSERT INTO PROJECT (id, organization_id, project_leader_id, name, description, start_date, end_date, status) VALUES
-                                                                                                                  (1, 1, 2, 'SST Platform v1.0',     'Core project planning & resource allocation web app', '2026-11-15', '2026-12-11', 'IN_PROGRESS'),
+                                                                                                                  (1, 1, 2, 'SPP Platform v1.0',     'Core project planning & resource allocation web app', '2026-11-15', '2026-12-11', 'IN_PROGRESS'),
                                                                                                                   (2, 1, 2, 'Customer Portal',       'Self-service reporting dashboard for clients',        '2026-12-01', '2026-12-22', 'IN_PROGRESS'),
                                                                                                                   (3, 1, 1, 'Q1 Security Audit',     'ISO compliance & penetration test prep',              '2027-01-05', '2027-01-29', 'NOT_STARTED'),
                                                                                                                   (4, 2, 5, 'Other Corp Internal',   'Should not appear for Org 1',                         '2026-12-01', '2026-12-31', 'IN_PROGRESS');
