@@ -50,7 +50,7 @@ public class RegisterController {
         }
     }
 
-    @PostMapping("/register/user")
+    @PostMapping("/register-user")
     public String registerUser(
             @RequestParam(required = false) String fullName,
             @RequestParam(required = false) String username,
@@ -62,7 +62,7 @@ public class RegisterController {
         if(userService.registerUserLogin(username,password,session) == 1) {
             System.out.println("user made");
             model.addAttribute("username", username);
-            return "login";
+            return "register-user";
         }else{
             System.out.println("error");
             model.addAttribute("error", "Registration failed");
@@ -77,13 +77,13 @@ public class RegisterController {
         return "register";
     }
 
-    @GetMapping("/register/user")
+    @GetMapping("/register-user")
     public String getRegisterUser(HttpServletResponse response, HttpSession session){
         if (session.getAttribute("user_id") == null) {
-            return "redirect:/login";
+            return "redirect:/";
         }
         response.setHeader("Cache-Control", "public, max-age=300");
-        return "registerUser";
+        return "register-user";
     }
 
 
