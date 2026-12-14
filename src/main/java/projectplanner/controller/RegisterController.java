@@ -58,17 +58,17 @@ public class RegisterController {
             @RequestParam(required = false) String password, ModelMap model, HttpSession session) {
         //TODO lav exception handler
         if (session.getAttribute("user_id") == null) {
-            return "redirect:/register";
+            return "redirect:/login";
         }
         if(userService.registerUserLogin(username,password,session) == 1) {
             System.out.println("user made");
             model.addAttribute("username", username);
-            return "register-user";
+            return "redirect:/dashboard";
         }else{
             System.out.println("error");
             model.addAttribute("error", "Registration failed");
 
-            return "redirect:/register-user";
+            return "register-user";
         }
 
     }
@@ -84,7 +84,6 @@ public class RegisterController {
         if (session.getAttribute("user_id") == null) {
             return "redirect:/";
         }
-        response.setHeader("Cache-Control", "public, max-age=300");
         return "register-user";
     }
 

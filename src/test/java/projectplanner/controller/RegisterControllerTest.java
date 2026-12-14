@@ -48,7 +48,7 @@ class RegisterControllerTest {
         String view = registerController.registerUser("User One", "User1", "54321", model, session);
 
 
-        assertEquals("register-user", view);
+        assertEquals("redirect:/dashboard", view);
         assertEquals("User1", model.get("username"));
     }
 
@@ -61,7 +61,7 @@ class RegisterControllerTest {
         ModelMap errorModel = new ModelMap();
         String view = registerController.registerUser("User One", "", "54321", errorModel, session);
 
-        assertEquals("redirect:/register-user", view);
+        assertEquals("register-user", view);
         assertEquals("Registration failed", errorModel.get("error"));
     }
 
@@ -82,7 +82,18 @@ class RegisterControllerTest {
         String view = registerController.getRegisterUser(response, session);
 
         assertEquals("register-user", view);
-        assertEquals("public, max-age=300", response.getHeader("Cache-Control"));
         assertEquals("redirect:/", registerController.getRegisterUser(response, new MockHttpSession()));
+    }
+
+    @Test
+    //Tester om en bruger der ikke er logget ind vil blive sendt til loginsiden,
+    //hvis vedkommede prøver at til sider der kræver login
+    void registerUserWithoutLoginRedirectsToLogin() {
+        MockHttpSession emptySession = new MockHttpSession();
+        ModelMap model = new ModelMap();
+
+        String view = registerController.registerUser("User One", "User1", "54321", model, emptySession);
+
+        assertEquals("redirect:/login", view);
     }
 }
