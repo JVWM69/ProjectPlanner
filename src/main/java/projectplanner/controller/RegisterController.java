@@ -51,6 +51,7 @@ public class RegisterController {
     }
 
     @PostMapping("/register-user")
+    //TODO Lav authentication, så brugere ikke kan oprette projekter og users
     public String registerUser(
             @RequestParam(required = false) String fullName,
             @RequestParam(required = false) String username,
@@ -67,8 +68,9 @@ public class RegisterController {
             System.out.println("error");
             model.addAttribute("error", "Registration failed");
 
-            return "redirect:/";
+            return "redirect:/register-user";
         }
+
     }
 
     @GetMapping("/register")

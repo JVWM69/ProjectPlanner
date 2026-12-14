@@ -67,35 +67,29 @@
                         </div>
                     </div>
 
-                    <!-- Role – værdierne matcher role-ENUM'en i schema.sql -->
-                    <div class="mb-3">
-                        <label for="role" class="form-label small fw-medium">Role</label>
-                        <select id="role" name="role" class="form-select" required>
-                            <!-- Tom værdi gør, at required tvinger brugeren til at vælge -->
-                            <option value="" selected disabled>Choose role...</option>
-                            <option value="EMPLOYEE">Employee</option>
-                            <option value="PL">Projectleader</option>
-                        </select>
-                    </div>
 
-                    <!-- Organization -->
-                    <div class="mb-3">
-                        <label for="organization" class="form-label small fw-medium">Organization</label>
-                        <input id="organization" name="organization" type="text" class="form-control"
-                               placeholder="Enter company name..." autocomplete="organization" required>
-                    </div>
+                    <!-- Password) -->
+                        <div class="mb-3">
+                            <label for="password" class="form-label small fw-medium">Password</label>
+                            <input id="password" name="password" type="password" class="form-control"
+                                   placeholder="type password"
+                                   autocomplete="password" required="required"/>
+                            <div>
+                        </div>
 
-                    <!-- CVR number (må være tomt jf. user story #97) -->
-                    <div class="mb-3">
-                        <label for="cvrNumber" class="form-label small fw-medium">CVR number</label>
-                        <input id="cvrNumber" name="cvrNumber" type="text" class="form-control"
-                               placeholder="Enter CVR number (optional)..." inputmode="numeric">
-                    </div>
+                        <!-- Role – værdierne matcher role-ENUM'en i schema.sql -->
+                        <div class="mb-3">
+                            <label for="role" class="form-label small fw-medium">Role</label>
+                            <select id="role" name="role" class="form-select" required>
+                                <!-- Tom værdi gør, at required tvinger brugeren til at vælge -->
+                                <option value="" selected disabled>Choose role...</option>
+                                <option value="EMPLOYEE">Employee</option>
+                                <option value="PL">Projectleader</option>
+                            </select>
+                        </div>
 
-                    <!-- Skills: to varianter side om side – slet den, I ikke vælger -->
-                    <div class="mb-3">
-                        <!-- Variant A: fritekst -->
-                        <div class="col-12 col-sm-6">
+                        <!-- Skills: -->
+                        <div class="mb-3">
                             <label for="skills" class="form-label small fw-medium">Skills</label>
                             <input id="skills" name="skills" type="text" class="form-control"
                                    placeholder="e.g. Java, SQL..." required>
@@ -103,7 +97,7 @@
                     </div>
 
                     <!-- Daily capacity hours: tal mellem 0 og 24 i spring af en halv time -->
-                    <div class="mb-4">
+                    <div class="mb-3">
                         <label for="dailyCapacityHours" class="form-label small fw-medium">Daily capacity hours</label>
                         <input id="dailyCapacityHours" name="dailyCapacityHours" type="number" class="form-control"
                                placeholder="e.g. 7.5" min="0" max="24" step="0.50" required>
