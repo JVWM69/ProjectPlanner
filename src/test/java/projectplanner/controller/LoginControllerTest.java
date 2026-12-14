@@ -39,13 +39,13 @@ class LoginControllerTest {
         MockHttpSession chefSession = new MockHttpSession();
         ModelMap loginModel = new ModelMap();
         String loginView = loginController.login("chefjensen@acmecorp.com", "secret", chefSession, loginModel);
-        assertEquals("redirect:/", loginView);
+        assertEquals("redirect:/dashboard", loginView);
         assertEquals("Acme Corp", chefSession.getAttribute("organization_name"));
         assertNotNull(chefSession.getAttribute("organization_id"));
 
         // 3. Register an EMPLOYEE under the CHEF's organization session
         ModelMap userModel = new ModelMap();
-        String userView = registerController.registerUser("EmployeeJensen", "empPass", userModel, chefSession);
+        String userView = registerController.registerUser("Employee Jensen", "EmployeeJensen", "empPass", userModel, chefSession);
         assertEquals("login", userView);
         assertEquals("EmployeeJensen", userModel.get("username"));
     }
@@ -68,5 +68,16 @@ class LoginControllerTest {
 
         assertEquals("login", view);
         assertEquals("public, max-age=300", response.getHeader("Cache-Control"));
+    }
+
+    @Test
+    void logoutInvalidatesSessionAndRedirectsToRoot() {
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("user_id", 1);
+
+        String view = loginController.logout(session);
+
+        assertEquals("redirect:/", view);
+        assertTrue(session.isInvalid());
     }
 }
