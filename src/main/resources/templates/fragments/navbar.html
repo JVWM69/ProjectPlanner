@@ -23,6 +23,8 @@
 
 
         <div class="d-flex align-items-center gap-2">
+            <!-- Vises kun når siden sender showRegisterUser=true -->
+            <a th:if="${showRegisterUser}" class="top-nav-link" href="#" th:href="@{/register-user}">Register user</a>
             <a class="top-nav-link" href="#" th:href="@{/logout}" aria-current="page">Logout</a>
         </div>
     </div>

@@ -53,19 +53,18 @@
                 <!-- Sender formularen med POST til login-ruten -->
                 <form th:action="@{/login}" method="post">
 
-                    <!-- Række 1: Full Name og Username side om side (stables på små skærme) -->
+                    <!-- Auto-generet email til login username@company.com -->
                     <div class="mb-3">
-                                <label for="email" class="form-label small fw-medium">email</label>
+                                <label for="email" class="form-label small fw-medium">E-mail</label>
                                 <input id="email" name="email" type="email" class="form-control"
                                        autocomplete="email" required>
                             </div>
 
-                    <div class="row g-3 mb-3">
+                    <div class="mb-3">
                                 <!-- Etiket til adgangskodefeltet -->
                                 <label for="password" class="form-label small fw-medium">Password</label>                                <!-- Skjult adgangskodefelt, der skal udfyldes -->
                                 <input type="password" id="password" name="password" class="form-control"
                                       autocomplete="current-password" required>
-
                                 </div>
 
                         <!-- Sender loginformular -->
