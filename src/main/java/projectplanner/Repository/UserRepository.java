@@ -39,17 +39,17 @@ public class UserRepository {
         }
         // login worked so we save user id and org info in the session for later requests
         int userId = (int) rows.get(0).get("id");
-        int orgID = (int) rows.get(0).get("organization_id");
+        int orgId = (int) rows.get(0).get("organization_id");
         session.setAttribute("user_id", userId);
-        session.setAttribute("organization_id", orgID);
+        session.setAttribute("organization_id", orgId);
         session.setAttribute("organization_name", rows.get(0).get("org_name"));
 
         return 1;
     }
     @Transactional
-    public int registerCheck(String username, String password, String name, String cvr_number) {
+    public int registerCheck(String username, String password, String name, String registrationNumber) {
         System.out.println("repo called" + " " + username);
-        if (!OrgCheck(name, cvr_number) || !conditionCheck(username, password)) return -1;
+        if (!organizationCheck(name, registrationNumber) || !conditionCheck(username, password)) return -1;
         // we check if an organization with that name already exists and return 0 if its taken
         String sql = "SELECT * FROM ORGANIZATION WHERE name = ?";
         List<Map<String, Object>> rows = db.queryForList(sql, name);
@@ -62,20 +62,20 @@ public class UserRepository {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         db.update(con -> {
             PreparedStatement ps = con.prepareStatement(
-                    "INSERT INTO ORGANIZATION (name, cvr_number) VALUES (?, ?)",
+                    "INSERT INTO ORGANIZATION (name, registration_number) VALUES (?, ?)",
                     new String[]{"id"}
             );
             ps.setString(1, name);
-            ps.setString(2, cvr_number);
+            ps.setString(2, registrationNumber);
             return ps;
         }, keyHolder);
 
-        // now we hash the password generate their work email and create the first user as CHEF
+        // now we hash the password generate their work email and create the first user as CEO
         int orgId = keyHolder.getKey().intValue();
         String secureHash = passwordEncoder.encode(password);
         String email = generateEmail(username, name);
         String insertUser = "INSERT INTO `USER` (organization_id, username, password_hash, email, full_name, role) VALUES (?, ?, ?, ?, ?, ?)";
-        db.update(insertUser, orgId, username, secureHash, email, username, "CHEF");
+        db.update(insertUser, orgId, username, secureHash, email, username, "CEO");
         return 1;
     }
     @Transactional
@@ -114,14 +114,14 @@ public class UserRepository {
         return true;
     }
 
-    private boolean OrgCheck(String name, String cvr_number) {
-        // org name has to be filled out while cvr can be null if they don't have one yet just not blank spaces
+    private boolean organizationCheck(String name, String registrationNumber) {
+        // organization name has to be filled out while registration number can be null if not provided
         if (name == null || name.trim().isEmpty()) {
             System.out.println("name");
             return false;
         }
-        if (cvr_number != null && cvr_number.trim().isEmpty()) {
-            System.out.println("cvr_number");
+        if (registrationNumber != null && registrationNumber.trim().isEmpty()) {
+            System.out.println("registrationNumber");
             return false;
         }
         return true;

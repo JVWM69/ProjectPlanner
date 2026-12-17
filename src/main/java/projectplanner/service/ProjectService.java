@@ -159,16 +159,16 @@ public class ProjectService {
         return crudRepository.findSkills(session);
     }
 
-    public boolean processPlanItem(String type, Integer parentId, String name, LocalDate startdate, LocalDate enddate, String description, Integer PL, BigDecimal hours, Integer skill, String assignee, HttpSession session){
+    public boolean processPlanItem(String type, Integer parentId, String name, LocalDate startDate, LocalDate endDate, String description, Integer projectLeaderId, BigDecimal hours, Integer skill, String assignee, HttpSession session){
         switch(type){
             case "PROJECT":
-               return PL != null && crudRepository.newProject(name,startdate,enddate,description,PL,session);
+               return projectLeaderId != null && crudRepository.newProject(name,startDate,endDate,description,projectLeaderId,session);
             case "SUB_PROJECT":
-                return crudRepository.newSubProject(parentId,name,startdate,enddate,description);
+                return crudRepository.newSubProject(parentId,name,startDate,endDate,description);
             case "TASK":
-                return crudRepository.newTask(parentId,name,startdate,enddate,description,hours,skill);
+                return crudRepository.newTask(parentId,name,startDate,endDate,description,hours,skill);
             case "SUB_TASK":
-                return crudRepository.newSubTask(parentId,name,startdate,enddate,hours,skill);
+                return crudRepository.newSubTask(parentId,name,startDate,endDate,hours,skill);
         }
         return false;
     }

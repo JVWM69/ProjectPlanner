@@ -18,10 +18,10 @@ public class UserService {
     public int checkLogin(String email, String password, HttpSession session) {
         return userRepository.loginCheck(email, password, session);
     }
-    public int registerLogin(String username, String password,String name, String cvr_number) {
+    public int registerLogin(String username, String password,String name, String registrationNumber) {
         System.out.println("service called");
-        // registers a brand new organization along with its chef user
-        int result = userRepository.registerCheck(username, password, name, cvr_number);
+        // registers a brand new organization along with its CEO user
+        int result = userRepository.registerCheck(username, password, name, registrationNumber);
 
         if (result == -1) {
             throw new EmptyFieldException("All required fields must be filled out");

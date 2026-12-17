@@ -37,7 +37,7 @@ class ProjectServiceTest {
     void setUp() {
         jdbcTemplate.update("""
                 INSERT INTO `USER` (organization_id, username, email, password_hash, full_name, role)
-                VALUES (1, 'Leader', 'leader@testorganization.com', 'hash', 'Project Leader', 'PL')
+                VALUES (1, 'Leader', 'leader@testorganization.com', 'hash', 'Project Leader', 'PROJECT_MANAGER')
                 """);
         leaderId = jdbcTemplate.queryForObject("SELECT id FROM `USER` WHERE username = 'Leader'", Integer.class);
 

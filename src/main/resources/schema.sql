@@ -18,7 +18,7 @@ DROP TABLE IF EXISTS ORGANIZATION;
 CREATE TABLE ORGANIZATION (
                               id INT AUTO_INCREMENT PRIMARY KEY,
                               name VARCHAR(100) NOT NULL,
-                              cvr_number VARCHAR(20),
+                              registration_number VARCHAR(20),
                               created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -33,7 +33,7 @@ CREATE TABLE `USER` (
                         email VARCHAR(150) NOT NULL,
                         password_hash VARCHAR(255) NOT NULL,
                         full_name VARCHAR(100) NOT NULL,
-                        role ENUM('CHEF', 'PL', 'EMPLOYEE') NOT NULL,
+                        role ENUM('CEO', 'PROJECT_MANAGER', 'EMPLOYEE') NOT NULL,
                         daily_capacity_hours DECIMAL(4,2) NOT NULL DEFAULT 7.40,
 
                         CONSTRAINT uk_user_email UNIQUE (email),

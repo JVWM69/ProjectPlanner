@@ -1,15 +1,15 @@
 -- 1. ORGANIZATIONS
-INSERT INTO ORGANIZATION (id, name, cvr_number) VALUES
+INSERT INTO ORGANIZATION (id, name, registration_number) VALUES
                                                     (1, 'Nordic Tech ApS', '34567890'),
                                                     (2, 'Other Corp A/S',  '99887766');
 
 -- 2. USERS (password_hash is BCrypt for '12345')
 INSERT INTO `USER` (id, organization_id, created_by_user_id, username, email, password_hash, full_name, role, daily_capacity_hours) VALUES
-                                                                                                                                        (1, 1, NULL, 'william', 'william@nordictechaps.com', '$2a$10$7EqJtq98hPqEX7fNZaFWoOHiZ8n9v8W7xJ6sK5v1b2n3m4p5q6r7s', 'William Larsen', 'CHEF',     7.40),
-                                                                                                                                        (2, 1, 1,    'jensen',  'jensen@nordictechaps.com',  '$2a$10$7EqJtq98hPqEX7fNZaFWoOHiZ8n9v8W7xJ6sK5v1b2n3m4p5q6r7s', 'Mads Jensen',    'PL',       7.40),
+                                                                                                                                        (1, 1, NULL, 'william', 'william@nordictechaps.com', '$2a$10$7EqJtq98hPqEX7fNZaFWoOHiZ8n9v8W7xJ6sK5v1b2n3m4p5q6r7s', 'William Larsen', 'CEO',      7.40),
+                                                                                                                                        (2, 1, 1,    'jensen',  'jensen@nordictechaps.com',  '$2a$10$7EqJtq98hPqEX7fNZaFWoOHiZ8n9v8W7xJ6sK5v1b2n3m4p5q6r7s', 'Mads Jensen',    'PROJECT_MANAGER', 7.40),
                                                                                                                                         (3, 1, 1,    'sofie',   'sofie@nordictechaps.com',   '$2a$10$7EqJtq98hPqEX7fNZaFWoOHiZ8n9v8W7xJ6sK5v1b2n3m4p5q6r7s', 'Sofie Holm',     'EMPLOYEE', 7.40),
                                                                                                                                         (4, 1, 1,    'mikkel',  'mikkel@nordictechaps.com',  '$2a$10$7EqJtq98hPqEX7fNZaFWoOHiZ8n9v8W7xJ6sK5v1b2n3m4p5q6r7s', 'Mikkel Krogh',   'EMPLOYEE', 6.00),
-                                                                                                                                        (5, 2, NULL, 'anders',  'anders@othercorpas.com',    '$2a$10$7EqJtq98hPqEX7fNZaFWoOHiZ8n9v8W7xJ6sK5v1b2n3m4p5q6r7s', 'Anders Bak',     'CHEF',     7.40);
+                                                                                                                                        (5, 2, NULL, 'anders',  'anders@othercorpas.com',    '$2a$10$7EqJtq98hPqEX7fNZaFWoOHiZ8n9v8W7xJ6sK5v1b2n3m4p5q6r7s', 'Anders Bak',     'CEO',      7.40);
 
 -- 3. SKILLS
 INSERT INTO SKILL (id, organization_id, name) VALUES
@@ -49,7 +49,7 @@ INSERT INTO TASK (id, sub_project_id, assigned_user_id, required_skill_id, title
 (4, 2, 3,    2, 'Dashboard Wireframes 1 & 2',      'Connect Thymeleaf model to 3-column board', 16.00,  6.00, '2026-12-01', '2026-12-06', 'IN_PROGRESS', 100),
 (5, 2, 2,    1, 'TimeCalculationService metrics',  'Daily hours per user & bottleneck alerts',  14.00,  5.00, '2026-12-01', '2026-12-08', 'IN_PROGRESS',  60),
 -- Sprint Backlog (NOT_STARTED, assigned & unassigned)
-(6, 1, NULL, 1, 'Role-Based Access Control',       'CHEF, PL, and EMPLOYEE route guards',       12.00,  0.00, '2026-12-05', '2026-12-10', 'NOT_STARTED', 100),
+(6, 1, NULL, 1, 'Role-Based Access Control',       'CEO, PROJECT_MANAGER, and EMPLOYEE route guards', 12.00,  0.00, '2026-12-05', '2026-12-10', 'NOT_STARTED', 100),
 (7, 2, 4,    4, 'Integration test suite',          'End-to-end controller & repo tests',        10.00,  0.00, '2026-12-07', '2026-12-11', 'NOT_STARTED',  50),
 (8, 3, NULL, 3, 'Export SQL aggregation queries',  'Monthly summary queries per organization',  15.00,  0.00, '2026-12-08', '2026-12-18', 'NOT_STARTED', 100);
 
@@ -60,4 +60,4 @@ INSERT INTO SUB_TASK (id, task_id, assigned_user_id, required_skill_id, title, e
                                                                                                                                                                     (3, 4, 3,    2, 'Bottlenecks column card template',        6.00, 3.00, '2026-12-01', '2026-12-03', 'IN_PROGRESS', 100),
                                                                                                                                                                     (4, 4, 3,    2, 'Important dates deadline banner',         5.00, 1.00, '2026-12-02', '2026-12-05', 'IN_PROGRESS',  50),
                                                                                                                                                                     (5, 5, 2,    1, 'Calculate daily workload variance',       8.00, 2.00, '2026-12-02', '2026-12-06', 'IN_PROGRESS',  60),
-                                                                                                                                                                    (6, 6, NULL, 1, 'Restrict /register/user to CHEF role',  5.00, 0.00, '2026-12-05', '2026-12-08', 'NOT_STARTED', 100);
+                                                                                                                                                                    (6, 6, NULL, 1, 'Restrict /register/user to CEO role',  5.00, 0.00, '2026-12-05', '2026-12-08', 'NOT_STARTED', 100);

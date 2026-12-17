@@ -24,11 +24,11 @@ public class CRUDRepository {
         return db.query("SELECT id, name FROM SKILL WHERE organization_id = ?", DataClassRowMapper.newInstance(Skill.class), orgId);
     }
 
-    public boolean newProject(String name, LocalDate startDate, LocalDate endDate, String description, int PL, HttpSession session){
+    public boolean newProject(String name, LocalDate startDate, LocalDate endDate, String description, int projectLeaderId, HttpSession session){
         Object orgId = session.getAttribute("organization_id");
         if (orgId == null) return false;
         String insert = "INSERT INTO PROJECT (organization_id,project_leader_id,name,description,start_date,end_date) VALUES (?,?,?,?,?,?)";
-        db.update(insert,orgId,PL,name,description,startDate,endDate);
+        db.update(insert,orgId,projectLeaderId,name,description,startDate,endDate);
         return true;
     }
 
