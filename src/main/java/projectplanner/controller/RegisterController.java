@@ -35,9 +35,9 @@ public class RegisterController {
             @RequestParam(required = false) String username,
             @RequestParam(required = false) String password,
             @RequestParam(required = false) String companyName,
-            @RequestParam(required = false) String registrationNumber, ModelMap model) {
+            @RequestParam(required = false) String cvr_Number, ModelMap model) {
         try {
-            userService.registerLogin(username, password, companyName, registrationNumber);
+            userService.registerLogin(username, password, companyName, cvr_Number);
             System.out.println("user made");
             model.addAttribute("username", username);
             return "login";
