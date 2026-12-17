@@ -8,6 +8,8 @@ import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import projectplanner.exceptions.InvalidPasswordException;
+import projectplanner.exceptions.UserNotFoundException;
 
 import java.sql.PreparedStatement;
 import java.util.List;
@@ -33,9 +35,11 @@ public class UserRepository {
         List<Map<String, Object>> rows = db.queryForList(sql, email.trim().toLowerCase());
 
         // if user wasn't found or the hashed password doesn't match we reject the login
+        if (rows.isEmpty()) {
+            throw new UserNotFoundException("No user found with that email");
+        }
         if (rows.size() != 1 || !passwordEncoder.matches(password, (String) rows.get(0).get("password_hash"))) {
-            System.out.println("wrong password");
-            return -1;
+            throw new InvalidPasswordException("Wrong password");
         }
         // login worked so we save user id and org info in the session for later requests
         int userId = (int) rows.get(0).get("id");

@@ -51,23 +51,25 @@ public class RegisterController {
     }
 
     @PostMapping("/register-user")
-    //TODO Lav authentication, så brugere ikke kan oprette projekter og users
     public String registerUser(
             @RequestParam(required = false) String fullName,
             @RequestParam(required = false) String username,
             @RequestParam(required = false) String password, ModelMap model, HttpSession session) {
-        //TODO lav exception handler
         if (session.getAttribute("user_id") == null) {
             return "redirect:/login";
         }
-        if(userService.registerUserLogin(username,password,session) == 1) {
-            System.out.println("user made");
-            model.addAttribute("username", username);
-            return "redirect:/dashboard";
-        }else{
-            System.out.println("error");
-            model.addAttribute("error", "Registration failed");
-
+        try {
+            if (userService.registerUserLogin(username, password, session) == 1) {
+                System.out.println("user made");
+                model.addAttribute("username", username);
+                return "redirect:/dashboard";
+            } else {
+                System.out.println("error");
+                model.addAttribute("error", "Registration failed");
+                return "register-user";
+            }
+        } catch (EmptyFieldException e) {
+            model.addAttribute("error", e.getMessage());
             return "register-user";
         }
 
