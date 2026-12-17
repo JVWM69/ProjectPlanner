@@ -48,14 +48,14 @@ public class UserRepository {
         return 1;
     }
     @Transactional
-    public int registerCheck(String username, String password, String name, String cvr_number) {
+    public String registerCheck(String username, String password, String name, String cvr_number) {
         System.out.println("repo called" + " " + username);
         // we check if an organization with that name already exists and return 0 if its taken
         String sql = "SELECT * FROM ORGANIZATION WHERE name = ?";
         List<Map<String, Object>> rows = db.queryForList(sql, name);
 
         if (!rows.isEmpty()) {
-            return 0;
+            return null;
         }
 
         // we insert the new organization and use KeyHolder so we can grab the auto generated id right after
@@ -76,7 +76,7 @@ public class UserRepository {
         String email = generateEmail(username, name);
         String insertUser = "INSERT INTO `USER` (organization_id, username, password_hash, email, full_name, role) VALUES (?, ?, ?, ?, ?, ?)";
         db.update(insertUser, orgId, username, secureHash, email, username, "CHEF");
-        return 1;
+        return email;
     }
     @Transactional
     public int registerUserCheck(String username, String password, HttpSession session) {

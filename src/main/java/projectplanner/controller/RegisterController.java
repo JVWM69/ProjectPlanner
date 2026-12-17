@@ -11,16 +11,6 @@ import projectplanner.service.UserService;
 import projectplanner.exceptions.EmptyFieldException;
 import projectplanner.exceptions.OrganizationAlreadyExistsException;
 
-/*
-/Register
-- Opret bruger
-- Firma
-- CVR
-
-/Register/user
-
- */
-
 
 @Controller
 public class RegisterController {
@@ -37,9 +27,9 @@ public class RegisterController {
             @RequestParam(required = false) String companyName,
             @RequestParam(required = false) String cvr_number, ModelMap model) {
         try {
-            userService.registerLogin(username, password, companyName, cvr_number);
+          String email =  userService.registerLogin(username, password, companyName, cvr_number);
             System.out.println("user made");
-            model.addAttribute("username", username);
+            model.addAttribute("email", email);
             return "login";
 
         } catch (EmptyFieldException | OrganizationAlreadyExistsException e){
