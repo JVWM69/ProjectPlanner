@@ -49,7 +49,9 @@
             <div class="login-form w-100 mx-auto my-auto py-4">
                 <h1 class="h3 fw-bold text-uppercase mb-2">login</h1>
                 <p class="text-secondary mb-4">login to your account</p>
-
+                <p class="alert alert-success" role="alert" th:if="${email}">
+                    Account created! Your login email is <strong th:text="${email}"></strong> — save it now.
+                </p>
                 <p class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}"></p>
 
                 <!-- Sender formularen med POST til login-ruten -->

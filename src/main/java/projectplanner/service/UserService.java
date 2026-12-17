@@ -21,18 +21,19 @@ public class UserService {
         }
         return userRepository.loginCheck(email, password, session);
     }
-    public int registerLogin(String username, String password,String name, String cvr_number) {
+    public String registerLogin(String username, String password,String name, String cvr_number) {
         System.out.println("service called");
         if (!OrgCheck(name) || !conditionCheck(username, password)) {
             throw new EmptyFieldException("All required fields must be filled out");
         }
         // registers a brand new organization along with its chef user
-        int result = userRepository.registerCheck(username, password, name, cvr_number);
+        String email = userRepository.registerCheck(username, password, name, cvr_number);
 
-        if (result == 0) {
+        if (email == null) {
             throw new OrganizationAlreadyExistsException("An organization named '" + name + "' already exists");
         }
-        return result;
+
+        return email;
     }
     public int registerUserLogin(String username, String password, HttpSession session) {
         System.out.println("service called");
