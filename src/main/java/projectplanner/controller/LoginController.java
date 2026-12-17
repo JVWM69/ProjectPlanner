@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import projectplanner.exceptions.EmptyFieldException;
+import projectplanner.exceptions.InvalidPasswordException;
+import projectplanner.exceptions.UserNotFoundException;
 import projectplanner.service.UserService;
 
 @Controller
@@ -32,15 +34,12 @@ public class LoginController {
                 model.addAttribute("email", email);
                 System.out.println("login success");
                 return "redirect:/dashboard";
-            }else {
-                //fixme lav exception i stedet
-                System.out.println("login failed");
-                return "redirect:/";
             }
-        } catch (EmptyFieldException e) {
+        } catch (EmptyFieldException | UserNotFoundException | InvalidPasswordException e) {
             model.addAttribute("error", e.getMessage());
-            return "redirect:/";
+            return "login";
         }
+        return "login";
     }
 
     @GetMapping("/login")

@@ -11,6 +11,7 @@
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: Navbar}"></div>
+<p class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}"></p>
 <form th:action="@{/addPlanItem}" method="post">
     <input type="hidden" name="type" th:value="${type}">
     <input type="hidden" name="parentId" th:value="${parentId}">

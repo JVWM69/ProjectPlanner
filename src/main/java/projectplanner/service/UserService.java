@@ -16,8 +16,8 @@ public class UserService {
 
     // here we pass the login and register calls straight down to userRepository
     public int checkLogin(String email, String password, HttpSession session) {
-        if (!conditionCheck(email, password)) {
-            throw new EmptyFieldException("All required fields must be filled out");
+        if (email == null || email.trim().isEmpty() || password == null || password.trim().isEmpty()) {
+            throw new EmptyFieldException("Email and password must be filled out");
         }
         return userRepository.loginCheck(email, password, session);
     }
@@ -40,7 +40,11 @@ public class UserService {
             throw new EmptyFieldException("All required fields must be filled out");
         }
         // registers an employee under the organization currently logged in on the session
-        return userRepository.registerUserCheck(username, password, session);
+        int result = userRepository.registerUserCheck(username, password, session);
+        if (result == -1) {
+            throw new EmptyFieldException("Username and password must be filled out");
+        }
+        return result;
     }
 
     private boolean conditionCheck(String input, String password) {

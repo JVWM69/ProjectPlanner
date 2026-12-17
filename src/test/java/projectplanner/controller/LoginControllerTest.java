@@ -35,7 +35,7 @@ class LoginControllerTest {
 
         MockHttpSession badSession = new MockHttpSession();
         String failedView = loginController.login("chefjensen@acmecorp.com", "wrong", badSession, new ModelMap());
-        assertEquals("redirect:/", failedView);
+        assertEquals("login", failedView);
         assertNull(badSession.getAttribute("user_id"));
 
         String logoutView = loginController.logout(session);
