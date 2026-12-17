@@ -16,6 +16,9 @@ public class UserService {
 
     // here we pass the login and register calls straight down to userRepository
     public int checkLogin(String email, String password, HttpSession session) {
+        if (email == null || email.trim().isEmpty() || password == null || password.trim().isEmpty()) {
+            throw new EmptyFieldException("Email and password must be filled out");
+        }
         return userRepository.loginCheck(email, password, session);
     }
     public int registerLogin(String username, String password,String name, String cvr_number) {

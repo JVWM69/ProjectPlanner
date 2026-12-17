@@ -51,7 +51,6 @@ public class RegisterController {
     }
 
     @PostMapping("/register-user")
-    //TODO Lav authentication, så brugere ikke kan oprette projekter og users
     public String registerUser(
             @RequestParam(required = false) String fullName,
             @RequestParam(required = false) String username,
