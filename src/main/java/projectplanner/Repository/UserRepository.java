@@ -8,6 +8,8 @@ import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import projectplanner.exceptions.InvalidPasswordException;
+import projectplanner.exceptions.UserNotFoundException;
 
 import java.sql.PreparedStatement;
 import java.util.List;
@@ -25,17 +27,16 @@ public class UserRepository {
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public int loginCheck(String email, String password, HttpSession session) {
-        // first we make sure email and password aren't empty
-        if (!conditionCheck(email, password)) return -1;
-
         // we look up the user by email and join organization so we also get the org name right away
         String sql = "SELECT u.*, o.name AS org_name FROM `USER` u JOIN ORGANIZATION o ON u.organization_id = o.id WHERE u.email = ?";
         List<Map<String, Object>> rows = db.queryForList(sql, email.trim().toLowerCase());
 
         // if user wasn't found or the hashed password doesn't match we reject the login
+        if (rows.isEmpty()) {
+            throw new UserNotFoundException("No user found with that email");
+        }
         if (rows.size() != 1 || !passwordEncoder.matches(password, (String) rows.get(0).get("password_hash"))) {
-            System.out.println("wrong password");
-            return -1;
+            throw new InvalidPasswordException("Wrong password");
         }
         // login worked so we save user id and org info in the session for later requests
         int userId = (int) rows.get(0).get("id");
@@ -49,7 +50,6 @@ public class UserRepository {
     @Transactional
     public int registerCheck(String username, String password, String name, String cvr_number) {
         System.out.println("repo called" + " " + username);
-        if (!OrgCheck(name, cvr_number) || !conditionCheck(username, password)) return -1;
         // we check if an organization with that name already exists and return 0 if its taken
         String sql = "SELECT * FROM ORGANIZATION WHERE name = ?";
         List<Map<String, Object>> rows = db.queryForList(sql, name);
@@ -82,7 +82,6 @@ public class UserRepository {
     public int registerUserCheck(String username, String password, HttpSession session) {
         System.out.println("repo user called" + " " + username);
 
-        if (!conditionCheck(username, password)) return -1;
         // we check that whoever is adding a user is actually logged into an organization
         Object orgIdObj = session.getAttribute("organization_id");
         if (orgIdObj == null) return -1;
@@ -99,32 +98,6 @@ public class UserRepository {
         String insert = "INSERT INTO `USER` (organization_id, username, password_hash, email, full_name, role) VALUES (?, ?, ?, ?, ?, ?)";
         db.update(insert, orgId, username, secureHash, email, username, "EMPLOYEE");
         return 1;
-    }
-
-    private boolean conditionCheck(String input, String password) {
-        // helper to make sure neither username/email nor password is null or just spaces
-        if (input == null || input.trim().isEmpty()) {
-            System.out.println("input");
-            return false;
-        }
-        if (password == null || password.trim().isEmpty()) {
-            System.out.println("password");
-            return false;
-        }
-        return true;
-    }
-
-    private boolean OrgCheck(String name, String cvr_number) {
-        // org name has to be filled out while cvr can be null if they don't have one yet just not blank spaces
-        if (name == null || name.trim().isEmpty()) {
-            System.out.println("name");
-            return false;
-        }
-        if (cvr_number != null && cvr_number.trim().isEmpty()) {
-            System.out.println("cvr_number");
-            return false;
-        }
-        return true;
     }
 
     public String generateEmail(String username, String orgName) {

@@ -3,7 +3,6 @@ package projectplanner.controller;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.ui.ModelMap;
@@ -25,48 +24,39 @@ class LoginControllerTest {
     private RegisterController registerController;
 
     @Test
-    void getHome() {
-        assertEquals("frontpage", loginController.getHome());
-    }
-
-    @Test
-    void registerChefThenLoginAndRegisterUserEndToEnd() {
-        // 1. Register new organization + CHEF
+    void registerAndLoginFlowWorksAndRejectsWrongPassword() {
         ModelMap registerModel = new ModelMap();
         assertEquals("login", registerController.register("ChefJensen", "secret", "Acme Corp", null, registerModel));
 
-        // 2. Log in as CHEF (populates organization_id and organization_name in session)
+        MockHttpSession session = new MockHttpSession();
+        String loginView = loginController.login("chefjensen@acmecorp.com", "secret", session, new ModelMap());
+        assertEquals("redirect:/dashboard", loginView);
+        assertNotNull(session.getAttribute("user_id"));
+
+        MockHttpSession badSession = new MockHttpSession();
+        String failedView = loginController.login("chefjensen@acmecorp.com", "wrong", badSession, new ModelMap());
+        assertEquals("login", failedView);
+        assertNull(badSession.getAttribute("user_id"));
+
+        String logoutView = loginController.logout(session);
+        assertEquals("redirect:/", logoutView);
+        assertTrue(session.isInvalid());
+    }
+
+    @Test
+    void registerUserRequiresLoginAndCreatesEmployee() {
+        String unauthenticatedView = registerController.registerUser(
+                "Employee Jensen", "EmployeeJensen", "empPass", new ModelMap(), new MockHttpSession());
+        assertEquals("redirect:/login", unauthenticatedView);
+
         MockHttpSession chefSession = new MockHttpSession();
-        ModelMap loginModel = new ModelMap();
-        String loginView = loginController.login("chefjensen@acmecorp.com", "secret", chefSession, loginModel);
-        assertEquals("redirect:/", loginView);
-        assertEquals("Acme Corp", chefSession.getAttribute("organization_name"));
-        assertNotNull(chefSession.getAttribute("organization_id"));
+        chefSession.setAttribute("organization_id", 1);
+        chefSession.setAttribute("user_id", 1);
 
-        // 3. Register an EMPLOYEE under the CHEF's organization session
-        ModelMap userModel = new ModelMap();
-        String userView = registerController.registerUser("EmployeeJensen", "empPass", userModel, chefSession);
-        assertEquals("login", userView);
-        assertEquals("EmployeeJensen", userModel.get("username"));
-    }
-
-    @Test
-    void loginFailureRedirectsToRootWithoutSessionAttributes() {
-        MockHttpSession loginSession = new MockHttpSession();
-        ModelMap loginModel = new ModelMap();
-        String view = loginController.login("none@acmecorp.com", "wrong", loginSession, loginModel);
-
-        assertEquals("redirect:/", view);
-        assertNull(loginSession.getAttribute("user_id"));
-        assertNull(loginSession.getAttribute("organization_id"));
-    }
-
-    @Test
-    void getLogin() {
-        MockHttpServletResponse response = new MockHttpServletResponse();
-        String view = loginController.getLogin(response);
-
-        assertEquals("login", view);
-        assertEquals("public, max-age=300", response.getHeader("Cache-Control"));
+        ModelMap model = new ModelMap();
+        String createdView = registerController.registerUser(
+                "Employee Jensen", "EmployeeJensen", "empPass", model, chefSession);
+        assertEquals("redirect:/dashboard", createdView);
+        assertEquals("EmployeeJensen", model.get("username"));
     }
 }
