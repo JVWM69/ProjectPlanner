@@ -7,6 +7,7 @@ import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import projectplanner.exceptions.EmptyFieldException;
 import projectplanner.service.UserService;
 
 @Controller
@@ -26,13 +27,18 @@ public class LoginController {
     public String login(
             @RequestParam(required = false) String email,
             @RequestParam(required = false) String password, HttpSession session, ModelMap model){
-        if(userService.checkLogin(email,password,session) == 1) {
-            model.addAttribute("email", email);
-            System.out.println("login success");
-            return "redirect:/dashboard";
-        }else {
-            //fixme lav exception i stedet
-            System.out.println("login failed");
+        try {
+            if(userService.checkLogin(email,password,session) == 1) {
+                model.addAttribute("email", email);
+                System.out.println("login success");
+                return "redirect:/dashboard";
+            }else {
+                //fixme lav exception i stedet
+                System.out.println("login failed");
+                return "redirect:/";
+            }
+        } catch (EmptyFieldException e) {
+            model.addAttribute("error", e.getMessage());
             return "redirect:/";
         }
     }

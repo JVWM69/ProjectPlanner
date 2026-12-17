@@ -16,16 +16,19 @@ public class UserService {
 
     // here we pass the login and register calls straight down to userRepository
     public int checkLogin(String email, String password, HttpSession session) {
+        if (!conditionCheck(email, password)) {
+            throw new EmptyFieldException("All required fields must be filled out");
+        }
         return userRepository.loginCheck(email, password, session);
     }
     public int registerLogin(String username, String password,String name, String cvr_number) {
         System.out.println("service called");
+        if (!OrgCheck(name) || !conditionCheck(username, password)) {
+            throw new EmptyFieldException("All required fields must be filled out");
+        }
         // registers a brand new organization along with its chef user
         int result = userRepository.registerCheck(username, password, name, cvr_number);
 
-        if (result == -1) {
-            throw new EmptyFieldException("All required fields must be filled out");
-        }
         if (result == 0) {
             throw new OrganizationAlreadyExistsException("An organization named '" + name + "' already exists");
         }
@@ -33,8 +36,27 @@ public class UserService {
     }
     public int registerUserLogin(String username, String password, HttpSession session) {
         System.out.println("service called");
+        if (!conditionCheck(username, password)) {
+            throw new EmptyFieldException("All required fields must be filled out");
+        }
         // registers an employee under the organization currently logged in on the session
         return userRepository.registerUserCheck(username, password, session);
+    }
+
+    private boolean conditionCheck(String input, String password) {
+        // helper to make sure neither username/email nor password is null or just spaces
+        if (input == null || input.trim().isEmpty()) {
+            return false;
+        }
+        if (password == null || password.trim().isEmpty()) {
+            return false;
+        }
+        return true;
+    }
+
+    private boolean OrgCheck(String name) {
+        // org name has to be filled out while cvr can be null if they don't have one yet just not blank spaces
+        return name != null && !name.trim().isEmpty();
     }
 
 

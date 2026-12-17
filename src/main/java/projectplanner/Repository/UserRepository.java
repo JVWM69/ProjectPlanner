@@ -25,9 +25,6 @@ public class UserRepository {
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public int loginCheck(String email, String password, HttpSession session) {
-        // first we make sure email and password aren't empty
-        if (!conditionCheck(email, password)) return -1;
-
         // we look up the user by email and join organization so we also get the org name right away
         String sql = "SELECT u.*, o.name AS org_name FROM `USER` u JOIN ORGANIZATION o ON u.organization_id = o.id WHERE u.email = ?";
         List<Map<String, Object>> rows = db.queryForList(sql, email.trim().toLowerCase());
@@ -49,7 +46,6 @@ public class UserRepository {
     @Transactional
     public int registerCheck(String username, String password, String name, String cvr_number) {
         System.out.println("repo called" + " " + username);
-        if (!OrgCheck(name) || !conditionCheck(username, password)) return -1;
         // we check if an organization with that name already exists and return 0 if its taken
         String sql = "SELECT * FROM ORGANIZATION WHERE name = ?";
         List<Map<String, Object>> rows = db.queryForList(sql, name);
@@ -82,7 +78,6 @@ public class UserRepository {
     public int registerUserCheck(String username, String password, HttpSession session) {
         System.out.println("repo user called" + " " + username);
 
-        if (!conditionCheck(username, password)) return -1;
         // we check that whoever is adding a user is actually logged into an organization
         Object orgIdObj = session.getAttribute("organization_id");
         if (orgIdObj == null) return -1;
@@ -99,29 +94,6 @@ public class UserRepository {
         String insert = "INSERT INTO `USER` (organization_id, username, password_hash, email, full_name, role) VALUES (?, ?, ?, ?, ?, ?)";
         db.update(insert, orgId, username, secureHash, email, username, "EMPLOYEE");
         return 1;
-    }
-
-    private boolean conditionCheck(String input, String password) {
-        // helper to make sure neither username/email nor password is null or just spaces
-        if (input == null || input.trim().isEmpty()) {
-            System.out.println("input");
-            return false;
-        }
-        if (password == null || password.trim().isEmpty()) {
-            System.out.println("password");
-            return false;
-        }
-        return true;
-    }
-
-    private boolean OrgCheck(String name) {
-        // org name has to be filled out while cvr can be null if they don't have one yet just not blank spaces
-        if (name == null || name.trim().isEmpty()) {
-            System.out.println("name");
-            return false;
-        }
-
-        return true;
     }
 
     public String generateEmail(String username, String orgName) {
