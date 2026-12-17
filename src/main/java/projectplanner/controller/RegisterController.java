@@ -72,7 +72,6 @@ public class RegisterController {
             model.addAttribute("error", e.getMessage());
             return "register-user";
         }
-
     }
 
     @GetMapping("/register")
