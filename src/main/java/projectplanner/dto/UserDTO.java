@@ -20,7 +20,7 @@ public record UserDTO(
         if (requiredSkillId == null) {
             return true;
         }
-        // we use stream to parallel check all the skills at once, we use anyMatch to return true the moment one is found
+        // We iterate through the users skills sequentially and return true immediately if a match is found
         return skills != null && skills.stream().anyMatch(skill -> skill.id() == requiredSkillId);
     }
 
