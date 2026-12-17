@@ -70,26 +70,6 @@ public class ProjectController {
         return "redirect:/projects/" + projectId;
     }
 
-    // TODO: Remove once login page is finished
-    @GetMapping("/dev-login")
-    public String devLogin(
-            @RequestParam(defaultValue = "1") int orgId,
-            @RequestParam(defaultValue = "1") int userId,
-            HttpSession session,
-            ModelMap model
-    ) {
-        session.setAttribute("organization_id", orgId);
-        session.setAttribute("user_id", userId);
-        session.setAttribute("organization_name", "Nordic Tech ApS");
-        // Load whatever data your dashboard needs here (or redirect:/dashboard if you have @GetMapping("/dashboard"))
-        model.addAttribute("projects", projectService.findUsers(session));
-        model.addAttribute("bottlenecks",projectService.findBottleNecks(session));
-        model.addAttribute("backlog", projectService.getUnassignedTasks(session));
-        model.addAttribute("allProjects", projectService.getProjects(session));
-        return "dashboard";
-    }
-
-
     @GetMapping("/dashboard")
     public String dashBoard(
             HttpSession session,
