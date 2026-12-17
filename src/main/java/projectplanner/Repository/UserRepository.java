@@ -49,7 +49,7 @@ public class UserRepository {
     @Transactional
     public int registerCheck(String username, String password, String name, String cvr_number) {
         System.out.println("repo called" + " " + username);
-        if (!OrgCheck(name, cvr_number) || !conditionCheck(username, password)) return -1;
+        if (!OrgCheck(name) || !conditionCheck(username, password)) return -1;
         // we check if an organization with that name already exists and return 0 if its taken
         String sql = "SELECT * FROM ORGANIZATION WHERE name = ?";
         List<Map<String, Object>> rows = db.queryForList(sql, name);
@@ -114,16 +114,13 @@ public class UserRepository {
         return true;
     }
 
-    private boolean OrgCheck(String name, String cvr_number) {
+    private boolean OrgCheck(String name) {
         // org name has to be filled out while cvr can be null if they don't have one yet just not blank spaces
         if (name == null || name.trim().isEmpty()) {
             System.out.println("name");
             return false;
         }
-        if (cvr_number != null && cvr_number.trim().isEmpty()) {
-            System.out.println("cvr_number");
-            return false;
-        }
+
         return true;
     }
 
