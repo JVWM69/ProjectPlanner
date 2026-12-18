@@ -46,7 +46,7 @@ class LoginControllerTest {
     @Test
     void registerUserRequiresLoginAndCreatesEmployee() {
         String unauthenticatedView = registerController.registerUser(
-                "Employee Jensen", "EmployeeJensen", "empPass", new ModelMap(), new MockHttpSession());
+                "Employee Jensen", "EmployeeJensen", "empPass", "Java, SQL", new ModelMap(), new MockHttpSession());
         assertEquals("redirect:/login", unauthenticatedView);
 
         MockHttpSession chefSession = new MockHttpSession();
@@ -55,7 +55,7 @@ class LoginControllerTest {
 
         ModelMap model = new ModelMap();
         String createdView = registerController.registerUser(
-                "Employee Jensen", "EmployeeJensen", "empPass", model, chefSession);
+                "Employee Jensen", "EmployeeJensen", "empPass", "Java, SQL", model, chefSession);
         assertEquals("redirect:/dashboard", createdView);
         assertEquals("EmployeeJensen", model.get("username"));
     }
