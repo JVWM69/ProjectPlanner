@@ -44,12 +44,13 @@ public class RegisterController {
     public String registerUser(
             @RequestParam(required = false) String fullName,
             @RequestParam(required = false) String username,
-            @RequestParam(required = false) String password, ModelMap model, HttpSession session) {
+            @RequestParam(required = false) String password,
+            @RequestParam(required = false) String skills, ModelMap model, HttpSession session) {
         if (session.getAttribute("user_id") == null) {
             return "redirect:/login";
         }
         try {
-            if (userService.registerUserLogin(username, password, session) == 1) {
+            if (userService.registerUserLogin(username, password, skills, session) == 1) {
                 System.out.println("user made");
                 model.addAttribute("username", username);
                 return "redirect:/dashboard";

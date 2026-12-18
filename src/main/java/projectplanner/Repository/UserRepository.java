@@ -79,7 +79,7 @@ public class UserRepository {
         return email;
     }
     @Transactional
-    public int registerUserCheck(String username, String password, HttpSession session) {
+    public int registerUserCheck(String username, String password, String skills, HttpSession session) {
         System.out.println("repo user called" + " " + username);
 
         // we check that whoever is adding a user is actually logged into an organization
@@ -97,6 +97,19 @@ public class UserRepository {
         String email = generateEmail(username, orgName);
         String insert = "INSERT INTO `USER` (organization_id, username, password_hash, email, full_name, role) VALUES (?, ?, ?, ?, ?, ?)";
         db.update(insert, orgId, username, secureHash, email, username, "EMPLOYEE");
+
+        int userId = db.queryForObject("SELECT id FROM `USER` WHERE email = ?", Integer.class, email);
+        if (skills != null && !skills.isBlank()) {
+            for (String s : skills.split(",")) {
+                String skillName = s.trim();
+                if (skillName.isEmpty()) continue;
+                if (db.queryForList("SELECT id FROM SKILL WHERE organization_id = ? AND name = ?", Integer.class, orgId, skillName).isEmpty()) {
+                    db.update("INSERT INTO SKILL (organization_id, name) VALUES (?, ?)", orgId, skillName);
+                }
+                int skillId = db.queryForObject("SELECT id FROM SKILL WHERE organization_id = ? AND name = ?", Integer.class, orgId, skillName);
+                db.update("INSERT INTO USER_SKILL (user_id, skill_id) VALUES (?, ?)", userId, skillId);
+            }
+        }
         return 1;
     }
 
