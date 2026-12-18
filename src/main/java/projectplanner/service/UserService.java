@@ -35,13 +35,13 @@ public class UserService {
 
         return email;
     }
-    public int registerUserLogin(String username, String password, HttpSession session) {
+    public int registerUserLogin(String username, String password, String skills, HttpSession session) {
         System.out.println("service called");
         if (!conditionCheck(username, password)) {
             throw new EmptyFieldException("All required fields must be filled out");
         }
         // registers an employee under the organization currently logged in on the session
-        int result = userRepository.registerUserCheck(username, password, session);
+        int result = userRepository.registerUserCheck(username, password, skills, session);
         if (result == -1) {
             throw new EmptyFieldException("Username and password must be filled out");
         }
