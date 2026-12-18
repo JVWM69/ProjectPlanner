@@ -11,7 +11,6 @@ import projectplanner.service.ProjectService;
 import projectplanner.service.TimeCalculationService;
 
 import java.util.List;
-import java.util.Map;
 
 @Controller
 public class ProjectController {
@@ -70,8 +69,6 @@ public class ProjectController {
         return "redirect:/projects/" + projectId;
     }
 
-
-
     @GetMapping("/dashboard")
     public String dashBoard(
             HttpSession session,
@@ -81,7 +78,7 @@ public class ProjectController {
         }
         model.addAttribute("projects", projectService.findUsers(session));
         model.addAttribute("bottlenecks",projectService.findBottleNecks(session));
-        model.addAttribute("backlog", projectService.getUnassignedTasks());
+        model.addAttribute("backlog", projectService.getUnassignedTasks(session));
         model.addAttribute("allProjects", projectService.getProjects(session));
         return "dashboard";
     }

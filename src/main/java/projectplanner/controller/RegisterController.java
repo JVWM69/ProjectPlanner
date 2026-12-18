@@ -8,6 +8,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import projectplanner.service.UserService;
+import projectplanner.exceptions.EmptyFieldException;
+import projectplanner.exceptions.OrganizationAlreadyExistsException;
+
 
 @Controller
 public class RegisterController {
@@ -21,34 +24,43 @@ public class RegisterController {
     public String register(
             @RequestParam(required = false) String username,
             @RequestParam(required = false) String password,
-            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String companyName,
             @RequestParam(required = false) String cvr_number, ModelMap model) {
-        if (userService.registerLogin(username, password, name, cvr_number) == 1) {
+        try {
+          String email =  userService.registerLogin(username, password, companyName, cvr_number);
             System.out.println("user made");
-            model.addAttribute("username", username);
+            model.addAttribute("email", email);
             return "login";
-        } else {
-            System.out.println("error");
-            model.addAttribute("error", "Registration failed");
 
-            return "redirect:/";
+        } catch (EmptyFieldException | OrganizationAlreadyExistsException e){
+
+            model.addAttribute("error", e.getMessage());
+
+            return "register";
         }
     }
 
-    @PostMapping("/register/user")
-    public String registerUser(@RequestParam(required = false) String username, @RequestParam(required = false) String password, ModelMap model, HttpSession session){
+    @PostMapping("/register-user")
+    public String registerUser(
+            @RequestParam(required = false) String fullName,
+            @RequestParam(required = false) String username,
+            @RequestParam(required = false) String password, ModelMap model, HttpSession session) {
         if (session.getAttribute("user_id") == null) {
             return "redirect:/login";
         }
-        if(userService.registerUserLogin(username,password,session) == 1) {
-            System.out.println("user made");
-            model.addAttribute("username", username);
-            return "login";
-        }else{
-            System.out.println("error");
-            model.addAttribute("error", "Registration failed");
-
-            return "redirect:/";
+        try {
+            if (userService.registerUserLogin(username, password, session) == 1) {
+                System.out.println("user made");
+                model.addAttribute("username", username);
+                return "redirect:/dashboard";
+            } else {
+                System.out.println("error");
+                model.addAttribute("error", "Registration failed");
+                return "register-user";
+            }
+        } catch (EmptyFieldException e) {
+            model.addAttribute("error", e.getMessage());
+            return "register-user";
         }
     }
 
@@ -58,13 +70,12 @@ public class RegisterController {
         return "register";
     }
 
-    @GetMapping("/register/user")
+    @GetMapping("/register-user")
     public String getRegisterUser(HttpServletResponse response, HttpSession session){
         if (session.getAttribute("user_id") == null) {
-            return "redirect:/login";
+            return "redirect:/";
         }
-        response.setHeader("Cache-Control", "public, max-age=300");
-        return "registerUser";
+        return "register-user";
     }
 
 

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SST · Dashboard</title>
+    <title>SPP · Dashboard</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <link href="../static/css/styles.css" th:href="@{/css/styles.css}" rel="stylesheet">
@@ -11,6 +11,7 @@
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: Navbar}"></div>
+<p class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}"></p>
 <form th:action="@{/addPlanItem}" method="post">
     <input type="hidden" name="type" th:value="${type}">
     <input type="hidden" name="parentId" th:value="${parentId}">

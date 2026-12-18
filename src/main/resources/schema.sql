@@ -1,5 +1,5 @@
 -- ============================================================================
--- Smart Project Planner (SST) - Database Schema (MySQL 8.x)
+-- Smart Project Planner (SPP) - Database Schema (MySQL 8.x)
 -- Placering: src/main/resources/schema.sql
 -- ============================================================================
 

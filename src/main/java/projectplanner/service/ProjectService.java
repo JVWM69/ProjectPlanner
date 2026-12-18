@@ -6,6 +6,8 @@ import projectplanner.Model.*;
 import projectplanner.Repository.CRUDRepository;
 import projectplanner.Repository.ProjectRepository;
 import projectplanner.dto.UserDTO;
+import projectplanner.exceptions.EmptyFieldException;
+import projectplanner.exceptions.InvalidDateException;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -30,8 +32,11 @@ public class ProjectService {
         return projectRepository.findAllProject(session);
     }
 
-    public List<Node> getUnassignedTasks(){
-        List<PlanItem> planitems = projectRepository.findAllTasksByAssigned(null);
+    public List<Node> getUnassignedTasks(HttpSession session) {
+        if (!(session.getAttribute("organization_id") instanceof Integer organizationId)) {
+            return List.of();
+        }
+        List<PlanItem> planitems = projectRepository.findUnassignedTasksByOrg(organizationId);
         ArrayList<Node> nodes = new ArrayList<>();
         for(PlanItem i : planitems){
             nodes.add(new Node(i));
@@ -157,14 +162,32 @@ public class ProjectService {
     }
 
     public boolean processPlanItem(String type, Integer parentId, String name, LocalDate startdate, LocalDate enddate, String description, Integer PL, BigDecimal hours, Integer skill, String assignee, HttpSession session){
+        if (type == null || type.isBlank() || name == null || name.isBlank() || startdate == null || enddate == null) {
+            throw new EmptyFieldException("All required fields must be filled out");
+        }
+        if (enddate.isBefore(startdate)) {
+            throw new InvalidDateException("End date cannot be before start date");
+        }
         switch(type){
             case "PROJECT":
-               return PL != null && crudRepository.newProject(name,startdate,enddate,description,PL,session);
+                if (PL == null) {
+                    throw new EmptyFieldException("Project leader must be selected");
+                }
+                return crudRepository.newProject(name,startdate,enddate,description,PL,session);
             case "SUB_PROJECT":
+                if (parentId == null) {
+                    throw new EmptyFieldException("Parent project is missing");
+                }
                 return crudRepository.newSubProject(parentId,name,startdate,enddate,description);
             case "TASK":
+                if (parentId == null || hours == null) {
+                    throw new EmptyFieldException("Estimated hours must be filled out");
+                }
                 return crudRepository.newTask(parentId,name,startdate,enddate,description,hours,skill);
             case "SUB_TASK":
+                if (parentId == null || hours == null) {
+                    throw new EmptyFieldException("Estimated hours must be filled out");
+                }
                 return crudRepository.newSubTask(parentId,name,startdate,enddate,hours,skill);
         }
         return false;

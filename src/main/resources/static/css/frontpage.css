@@ -218,13 +218,13 @@ button.pill {
 
 .hero-banner {
     position: absolute;
-    left: 40%;
+    left: 0;
     top: 1px;
     z-index: 1;
     width: 100%;
     max-width: 1440px;
     height: auto;
-    transform: translateX(-50%);
+    transform: none;
     pointer-events: none;
 }
 
